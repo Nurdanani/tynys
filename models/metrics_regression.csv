@@ -1,0 +1,6 @@
+,MAE,RMSE,R2
+XGBoost,21.59,32.8,0.48
+Random Forest,22.91,34.59,0.42
+Ridge,24.35,34.65,0.41
+Baseline: persistence,26.04,40.44,0.2
+Baseline: hourly average,29.05,45.56,-0.01

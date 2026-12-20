@@ -1,0 +1,7 @@
+,Accuracy,Macro F1
+Random Forest,0.428,0.414
+Baseline: persistence,0.408,0.41
+XGBoost,0.424,0.39
+Logistic Regression,0.382,0.373
+XGBoost regression + bins,0.43,0.363
+Baseline: most frequent class,0.223,0.073
