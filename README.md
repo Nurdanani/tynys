@@ -1,121 +1,178 @@
-# TYNYS Final (v3.1) — Live ML, dynamic stations & transparent validation
+# TYNYS
 
-**Финальная версия (v3.1):** карта OSM без CARTO API-key, Live-обновление OpenAQ в фоне и обновление страницы каждые 2 минуты, проверка свежести показаний, обновляемый каталог станций, история измерений + одна точка +24h прогноза, объяснения TreeSHAP, историческая оценка качества и накопление честной Live-валидации. **Свежие измерения требуют личного ключа OpenAQ и доступа в сеть; без них проект показывает явно обозначенное архивное демо.**
+**Air quality monitoring and personalized guidance for Almaty**
 
-**Публикация на GitHub:** `GITHUB_PUBLISH_RU.md`. **Начать с Windows:** `docs/LIVE_SETUP_WINDOWS.md`. **Для защиты:** `docs/DEMO_3.md`, `docs/MODEL_CARD_3.md`.
+TYNYS is a web application that combines PM2.5 measurements, weather data, machine learning, and location-based guidance. It displays monitoring stations on an interactive map, estimates PM2.5 concentrations 24 hours ahead, and provides informational recommendations based on a user's selected location and profile.
 
-# TYNYS — качество воздуха и персональные рекомендации для Алматы
+This repository contains the application, training notebooks, processed datasets, saved models, evaluation results, and project documentation.
 
-**Machine Learning System Design · финальный проект**
+## Features
 
-TYNYS — веб-сервис с картой станций, прогнозом PM₂.₅ на 24 часа и персонализированными *информационными* рекомендациями по возрасту, факторам здоровья и самочувствию. Не медицинский диагноз и не назначение лекарств.
+- Interactive map of Almaty with address search, manual location selection, and browser geolocation.
+- Dynamic discovery of PM2.5 monitoring stations through OpenAQ API v3.
+- Recent measurements and weather data from OpenAQ and Open-Meteo when live sources are available.
+- A 24-hour-ahead PM2.5 forecast produced by an XGBoost regression model.
+- TreeSHAP explanations showing how input features contribute to a model prediction.
+- Personalized, rule-based risk assessment and practical recommendations.
+- English, Russian, and Kazakh interface options.
+- Automatic fallback to a clearly labeled historical demonstration when live data cannot be used.
+- Model evaluation, API tests, and a workflow for checking forecasts against later observations.
 
-## Быстрый запуск — без API-ключа (Windows / macOS / Linux)
+## How the data modes work
 
-Python 3.12 (рекомендуется). Разархивируйте **всю папку**, не перемещая `models/` и `data/`.
+| Mode | Data source | Behavior |
+| --- | --- | --- |
+| `replay` | Historical CSV files | Runs without an OpenAQ key. All measurements and forecasts are labeled as historical. |
+| `live` | OpenAQ and Open-Meteo | Uses current available station observations and weather forecasts if data quality checks pass. |
+| Live fallback | Historical CSV files | Continues serving the demonstration if the live source is unavailable or insufficiently fresh. Attempts to restore live operation in the background. |
+
+The live station catalog is discovered within a defined area around Almaty. It is refreshed periodically, and individual sensors are checked for recent usable PM2.5 readings. The default candidate cap is 300 stations. This is an operational limit, not a claim that 300 stations are currently active.
+
+The default quality requirements include at least three reporting stations and a maximum observation age of eight hours. Data is checked again during periodic synchronization. Check `/health` to see which mode is currently active and whether synchronization has completed.
+
+## Technology
+
+- Python, FastAPI, Uvicorn
+- Pandas, NumPy, scikit-learn, XGBoost
+- SHAP for model interpretation
+- Leaflet and OpenStreetMap for the map
+- OpenAQ API v3 for air quality measurements
+- Open-Meteo for weather history and forecasts
+- Jupyter notebooks for data preparation, modeling, and evaluation
+
+## Run locally
+
+Python 3.12 is recommended. Keep the `data/`, `models/`, and `service/` directories together under the repository root.
+
+### Windows PowerShell
+
+From the repository root:
 
 ```powershell
-# В терминале из корневой папки проекта
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-python -m pip install -r service/requirements.txt
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r .\service\requirements.txt
 cd service
-python -m uvicorn app.main:app --reload
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8001
 ```
 
-Перейти в браузере на **http://127.0.0.1:8000**. Тестовая карта работает в **архивном режиме `replay`**, используя подготовленные данные за ноябрь 2026 года. Значения на ней НЕ являются текущими. Интерфейс об этом сообщает.
+Open http://127.0.0.1:8001.
 
-Если на Windows PowerShell не разрешена активация окружения, можно выполнить `.venv\Scripts\python.exe -m pip install -r service/requirements.txt`, затем `cd service` и `..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload`.
+### macOS or Linux
 
-## Актуальные данные OpenAQ: нужен ли новый ключ?
-
-`OpenAQ` — открытая платформа мониторинга воздуха. **Не путайте с OpenAI или OpenAPI.** Серверу требуется **OPENAQ_API_KEY** для запросов OpenAQ v3; браузеру ключ не нужен.
-
-1. Скопируйте `.env.example` в `.env` **в корень проекта**, рядом с `Dockerfile`.
-2. Поменяйте `TYNYS_DATA_MODE=replay` на `TYNYS_DATA_MODE=live`.
-3. Вставьте **свой действующий** ключ: `OPENAQ_API_KEY=...` (без лишних пробелов и кавычек).
-4. Перезапустите Uvicorn. Проверьте `python service/check_live.py` (из корня).
-5. `http://127.0.0.1:8000/health` покажет фактический режим данных и причину отката в деморежим, если live недоступен.
-
-**Новый ключ нужен только при 401/невалидном ключе или после его компрометации.** Ключ был найден в исходном ZIP, поэтому для безопасности разумно перевыпустить его в кабинете OpenAQ. В готовом архиве ключа **нет**. **Никогда не публикуйте `.env` в GitHub.**
-
-Live-режим зависит от сети, доступности OpenAQ и Open-Meteo, достаточности свежих измерений станций и ограничений API. На первом запуске обновление может занимать время. При недоступности live выполняется явный переход к историческому набору данных, а не показ фиктивных «текущих» прогнозов. Проверка внешнего API на вашем компьютере обязательна.
-
-## Как пользоваться
-
-1. Введите адрес в Алматы — выберите найденный результат; или нажмите на карте; или выберите «Моё местоположение». Для адресов нужен интернет (геокодирование OpenStreetMap Nominatim). Можно также указать **координаты** (`43.238, 76.945`) прямо в поле поиска.
-2. Интерфейс покажет **ближайшую станцию и расстояние по прямой**. При расстоянии более 8 км появится предупреждение о низкой точности пространственной оценки. Название найденной улицы не считается станцией.
-3. Укажите возраст и при желании факторы здоровья (сердечные/лёгочные заболевания, недавняя операция, постоянные лекарства и др.) и самочувствие. Нажмите кнопку расчёта.
-4. Сервис покажет оценку риска (1–100, **эвристическая шкала команды**, не вероятность заболевания), PM₂.₅ сейчас/завтра, рекомендации с ссылками на первоисточники, психологическое благополучие и сравнение нескольких сценариев людей.
-
-Геолокация требует разрешения браузера и **HTTPS** или `localhost` / `127.0.0.1` (на ноутбуке точность может быть низкой). При геолокации показывается точность в метрах; можно вручную выбрать точку. Для картографических тайлов Leaflet/OpenStreetMap и поиска адресов необходим интернет.
-
-Геокодер использует публичный Nominatim, соблюдая ограничение ~1 запроса/с и кеширование. **Для массового продакшен-сервиса нужен собственный геокодер или коммерческий провайдер.** Автодополнение по каждому символу не применяется.
-
-## Архитектура (end-to-end ML system)
-
-```mermaid
-flowchart LR
-    A[OpenAQ: hourly PM2.5] --> C[Cleaning / lag & rolling features]
-    B[Open-Meteo: weather] --> C
-    C --> D[XGBoost regression: PM2.5 +24h]
-    D --> E[EPA AQI category / team risk heuristic]
-    F[Address / geolocation] --> G[Nearest available station: haversine]
-    G --> E
-    H[Age, conditions, medication, wellbeing] --> E
-    E --> I[Rule-based advice and source citations]
-    I --> J[FastAPI /risk /nearest /risk/map]
-    J --> K[Leaflet 3-language UI]
-```
-
-**Важно:** XGBoost прогнозирует *PM₂.₅ в районе станций*, не индивидуальные заболевания. Персональный балл и рекомендации — **правила, разработанные командой**, а не обученная клиническая модель. Поле цвета между станциями — иллюстративная интерполяция (IDW), не измерение на каждом пикселе.
-
-## Модель и результаты (архивный тестовый набор)
-
-| Алгоритм | MAE (µg/m³) | RMSE | R² |
-|---|---:|---:|---:|
-| XGBoost | 19.99 | 31.05 | 0.53 |
-| Persistence baseline | 25.97 | 40.39 | 0.21 |
-
-Результаты из `models/metrics_regression_v2.csv`, см. `notebooks/03_modeling_v2.ipynb`. Ограничение: при обучении использовалась наблюдавшаяся погода на t+24, тогда как в live-прогнозе используются прогнозные значения. Качество в реальном времени может быть хуже, особенно при сильном загрязнении. *Не заявляйте клиническую точность.*
-
-## Структура проекта
-
-- `service/app/` — FastAPI, геокодер, карта, прогноз, scoring, советы, i18n;
-- `service/tests/` — тесты API, признаков, сценариев, безопасности ответов;
-- `models/*_v2.*` — актуальные обученные модели и метрики;
-- `data/demo/pm25_recent.csv` — компактный офлайн-снимок для повторяемого показа;
-- `data/raw/openaq/`, `data/raw/weather_hourly.csv`, `data/processed/features_v2.csv.gz` — исходные и подготовленные данные для анализа и проверки модели;
-- `notebooks/` — три актуальных notebook: сбор, очистка/признаки, моделирование;
-- `docs/SOURCES.md`, `docs/SCENARIOS.md`, `docs/COVERAGE.md` — аргументация рекомендаций, сценарии, покрытие;
-- `docs/EXAM_CHECKLIST.md` — соответствие требованиям защиты.
-
-Старые дубликаты, .git-история, кеши, внутренние telemetry/hook файлы, v1-модели и реальный `.env` удалены из ZIP.
-
-## Тестирование и API
+From the repository root:
 
 ```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r service/requirements.txt
 cd service
-python -m pytest -q
-python smoke_test.py
+../.venv/bin/python -m uvicorn app.main:app --reload --port 8001
 ```
 
-Основные маршруты: `GET /health`, `GET /forecast`, `GET /stations`, `GET /nearest?lat=&lon=`, `GET /geocode?q=&lang=ru`, `POST /predict`, `POST /risk`, `POST /risk/map`, `POST /risk/compare`, `GET /docs`.
+Open http://127.0.0.1:8001.
 
-## Ответственное применение
+The application starts in historical demonstration mode unless live mode is configured.
 
-Применение не заменяет врача. Результат зависит от близости станции, доступности наблюдений, качества метеопрогноза и введённого профиля. Медикаменты нельзя отменять, менять дозировки или назначать на основании этой системы. Рекомендации содержат ссылки и прозрачную пометку командных допущений. Персональные ответы не сохраняются сервером. Публичные датасеты могут отличаться по времени и охвату. Подробнее см. `docs/SOURCES.md`.
+## Enable live measurements
 
-### Dynamic OpenAQ catalog (v3.1)
+1. Copy `.env.example` to `.env` in the repository root.
+2. Set `TYNYS_DATA_MODE=live`.
+3. Add your own OpenAQ API key to `OPENAQ_API_KEY`.
+4. Restart the server.
+5. Open http://127.0.0.1:8001/health to check the active data mode and synchronization status.
 
-In Live mode TYNYS automatically queries paginated `GET /v3/locations?bbox=...&parameters_id=2`
-for all PM2.5 locations within the Almaty region (capped at 300 candidates by default
-for API stability). Catalog refresh occurs every 6 hours; only locations with actual
-recent PM2.5 measurements are used for the Live forecast. Calls are throttled to
-45 OpenAQ requests/minute across three workers. Initial synchronization can take
-several minutes on a large network; users see the working, clearly labelled
-historical demonstration until the Live model is ready. `GET /health` includes
-`live.catalog_candidates`, `live.reporting_stations`, and catalog diagnostics.
-This does not retrain the model or guarantee more precise forecasts.
+Example `.env` settings:
+
+```dotenv
+TYNYS_DATA_MODE=live
+OPENAQ_API_KEY=YOUR_OPENAQ_API_KEY
+TYNYS_MODEL_VERSION=v2
+TYNYS_CACHE_MIN=30
+TYNYS_DYNAMIC_STATIONS=1
+```
+
+Get an API key from [OpenAQ Explorer](https://explore.openaq.org/). Do not commit `.env`, credentials, or locally generated private data. `.env.example` is provided as a configuration template.
+
+An OpenAQ key does not guarantee a live forecast. The required sensors must also be accessible, have sufficiently recent readings, and provide enough data for the model. If these conditions are not met, TYNYS uses its historical demonstration without presenting old readings as current measurements.
+
+## Machine learning approach
+
+The primary prediction task is **PM2.5 concentration 24 hours ahead**, measured in µg/m³. The XGBoost model uses air quality history and engineered weather and temporal features. Model development and comparison are documented in `notebooks/`.
+
+TreeSHAP is used to interpret the PM2.5 regression model. It is not a second prediction model. The personalized risk score and recommendations use separate, transparent rules and should not be interpreted as clinical predictions.
+
+### Historical evaluation
+
+Results recorded in `models/metrics_regression_v2.csv`:
+
+| Model | MAE (µg/m³) | RMSE | R² |
+| --- | ---: | ---: | ---: |
+| XGBoost | 19.99 | 31.05 | 0.53 |
+| Ridge | 22.14 | 33.00 | 0.47 |
+| Random Forest | 22.35 | 34.31 | 0.43 |
+| Persistence baseline | 25.97 | 40.39 | 0.21 |
+
+These metrics describe the historical test set, not verified real-time performance. The historical evaluation uses observed weather at the target time, while live inference uses forecast weather. Results can therefore differ in deployment. Live predictions can be compared with later measurements through the project's validation workflow.
+
+## API
+
+FastAPI exposes interactive API documentation at `/docs`.
+
+Selected endpoints:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /health` | Application mode, source freshness, synchronization progress, and fallback details |
+| `GET /stations` | Station data used by the application |
+| `GET /nearest` | Nearest station for a supplied location |
+| `GET /forecast` | PM2.5 forecast data |
+| `GET /history` | Available PM2.5 history |
+| `GET /forecast/explain` | Feature contributions for a forecast |
+| `POST /predict` | Model prediction for a request |
+| `POST /risk` | Personalized informational risk assessment |
+| `POST /risk/compare` | Compare user profiles |
+| `POST /risk/map` | Risk visualization data |
+| `GET /model/quality` | Model evaluation information |
+| `GET /model/live-validation` | Comparison of saved live forecasts with subsequent observations, when available |
+
+## Run tests
+
+From the repository root after installing dependencies:
+
+```powershell
+cd service
+..\.venv\Scripts\python.exe -m pytest -q
+..\.venv\Scripts\python.exe smoke_test.py
+```
+
+On macOS or Linux, replace `..\.venv\Scripts\python.exe` with `../.venv/bin/python`.
+
+## Repository layout
+
+```text
+TYNYS/
+  data/          Historical and prepared air quality data
+  models/        Serialized models and evaluation metrics
+  notebooks/     Data preparation, feature engineering, and training
+  service/       FastAPI application and automated tests
+  tools/         Data preparation and station catalog utilities
+  docs/          Methodology, sources, scenarios, report, and slides
+  .env.example   Sample configuration without credentials
+  README.md      Project setup and overview
+```
+
+Additional documentation is available in `docs/REPRODUCE.md`, `docs/MODEL_CARD_3.md`, `docs/SOURCES.md`, and `docs/EXAM_CHECKLIST.md`.
+
+## Limitations and responsible use
+
+TYNYS is a research prototype and does not provide medical diagnoses. Its risk score is an informational heuristic rather than the probability of illness. Recommendations do not replace medical advice.
+
+Air quality can vary between monitoring locations. Map shading between stations is an estimate rather than a direct measurement at every address. Sparse coverage, sensor outages, delayed observations, and inaccurate weather forecasts may reduce reliability.
+
+Live data depends on external APIs and their availability, usage limits, and update schedules. The local historical mode remains available so the application can be demonstrated reproducibly when those services are unavailable.
+
+## Data and reference services
+
+- [OpenAQ](https://openaq.org/) and [OpenAQ API documentation](https://docs.openaq.org/)
+- [Open-Meteo](https://open-meteo.com/)
+- [OpenStreetMap](https://www.openstreetmap.org/copyright)
+- Project source notes in `docs/SOURCES.md`
