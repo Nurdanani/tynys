@@ -1,183 +1,99 @@
-"""Personal health risk score (1-100) and advice.
+"""Personal health risk (score 1-100). Pure Python, no web framework.
 
-RULE-BASED part (no patient data). Sources of the advice texts:
-  [МЗ РК] Department of Sanitary and Epidemiological Control of Atyrau region, "Рекомендации для населения", 19.09.2025
-          https://www.gov.kz/org/departament-kkbtu-atyrau/press/news/details/1071420?lang=ru
-  [KGM]   Kazhydromet advice for unfavourable meteorological conditions, as published by Kazinform
-          https://www.inform.kz/ru/neblagopriyatnie-meteousloviya-ozhidayutsya-v-almati-i-taldikorgane-94e2ab
-  [EPA]   US EPA AQI for PM2.5, breakpoints of 2024, and advice for each category
-          https://vlab.noaa.gov/documents/17693964/19049421/AQI+and+PM2.5+Concentrations.pdf
-  [WHO]   WHO global air quality guidelines 2021: PM2.5 24-hour guideline = 15 ug/m3
-  [TEAM]  assumptions of our team, NOT taken from any document
-The 1..100 score and all multipliers are our own design. It is not a medical indicator.
+RULE-BASED part: there is no patient data, so nothing here is a medical indicator.
+How the score is built:
+  1. base score from the forecast PM2.5 (aqi.py)
+  2. people in groups that public guidance calls sensitive are affected as if the air were worse:
+     their PM2.5 is multiplied by SENSITIVE_FACTOR (= 55.5 / 35.5, the step between the EPA categories
+     "Unhealthy for sensitive groups" and "Unhealthy"), and the score is read again from the same curve
+  3. several groups together and a recent operation add MULTI_FACTOR and SURGERY_FACTOR
+The factors are design assumptions of the team [TEAM], not clinical values.
 """
-from pydantic import BaseModel, Field
+from dataclasses import dataclass
+from typing import Optional
 
-# ---------- 1. PM2.5 -> base score ----------
-# PM2.5 edges are EPA breakpoints; the score numbers are [TEAM].
-ANCHORS = [(0.0, 1), (9.0, 20), (35.4, 40), (55.4, 60), (125.4, 80), (225.4, 95), (325.4, 100)]
-WHO_24H = 15.0
+from .aqi import WHO_24H, base_score, category_id, level_id, level_index
 
-# ---------- 2. sensitivity ----------
-SENSITIVE_FACTOR = 55.5 / 35.5   # [TEAM] derived from EPA breakpoints
-MULTI_FACTOR = 1.25              # [TEAM]
-SURGERY_FACTOR = 1.25            # [TEAM]
+SENSITIVE_FACTOR = 55.5 / 35.5   # [TEAM] derived from the EPA breakpoints
+MULTI_FACTOR = 1.25              # [TEAM] two or more risk groups at once
+SURGERY_FACTOR = 1.25            # [TEAM] recovery after an operation
 
-LEVELS = [(20, "Low"), (40, "Moderate"), (60, "Elevated"), (80, "High"), (100, "Very high")]
+FEELINGS = ("fine", "worried", "stressed")
 
 
-def base_score(pm25: float) -> float:
-    pm25 = max(pm25, 0.0)
-    for (x0, y0), (x1, y1) in zip(ANCHORS, ANCHORS[1:]):
-        if pm25 <= x1:
-            return y0 + (y1 - y0) * (pm25 - x0) / (x1 - x0)
-    return 100.0
-
-
-def level_name(score: float) -> str:
-    for upper, name in LEVELS:
-        if score <= upper:
-            return name
-    return LEVELS[-1][1]
-
-
-class Profile(BaseModel):
-    age: int = Field(ge=0, le=120, description="age in years")
+@dataclass(frozen=True)
+class Profile:
+    age: int = 30
     pregnant: bool = False
-    heart_disease: bool = Field(False, description="cardiovascular disease")
-    lung_disease: bool = Field(False, description="asthma, COPD or other chronic lung disease")
-    recent_surgery: bool = Field(False, description="surgery in the last 3 months")
-    takes_medication: bool = Field(False, description="takes regular prescribed medicines")
-    outdoor_activity: bool = Field(False, description="plans to exercise or work outdoors today")
+    heart_disease: bool = False        # cardiovascular disease, including high blood pressure
+    lung_disease: bool = False         # asthma, COPD or other chronic lung disease
+    diabetes: bool = False
+    allergies: bool = False            # allergic diseases
+    recent_surgery: bool = False       # operation in the last 3 months
+    takes_medication: bool = False     # regular prescribed medicines
+    outdoor_activity: bool = False     # plans to exercise or work outdoors today
+    with_children: bool = False        # looks after children (only changes the wellbeing text)
+    feeling: Optional[str] = None      # optional: "fine", "worried" or "stressed" (only changes the wellbeing text)
+
+    def __post_init__(self):
+        if not isinstance(self.age, int) or isinstance(self.age, bool) or not 0 <= self.age <= 120:
+            raise ValueError("age must be a whole number between 0 and 120")
+        if self.feeling is not None and self.feeling not in FEELINGS:
+            raise ValueError(f"feeling must be one of {FEELINGS} or None")
 
 
-class AdviceItem(BaseModel):
-    text: str
-    source: str
-
-
-class RiskResult(BaseModel):
-    pm25_forecast: float
-    base_score: int = Field(description="score for a healthy adult")
-    score: int = Field(description="personal score, 1-100")
-    level: str
-    exceeds_who_24h_guideline: bool
-    reasons: list[str] = Field(description="why the score is higher than the base score")
-    advice: list[AdviceItem]
-    disclaimer: str
-
-
-def sensitivity(p: Profile):
-    """Returns (factor, health_groups, reasons)."""
-    groups = []
+def groups_of(p: Profile) -> list:
+    """Ids of the sensitive groups the person belongs to (order is stable)."""
+    g = []
     if p.age < 18:
-        groups.append("ребёнок или подросток")
-    if p.age >= 65:                       # "пожилые" [МЗ РК, EPA]; порог 65 лет [TEAM]
-        groups.append("возраст 65+")
+        g.append("child")
+    if p.age >= 65:                       # threshold 65 is a team choice [TEAM]
+        g.append("older")
     if p.pregnant:
-        groups.append("беременность")
+        g.append("pregnant")
     if p.heart_disease:
-        groups.append("болезни сердца и сосудов")
+        g.append("heart")
     if p.lung_disease:
-        groups.append("болезни лёгких")
+        g.append("lung")
+    if p.diabetes:
+        g.append("diabetes")
+    if p.allergies:
+        g.append("allergies")
+    return g
 
-    factor, reasons = 1.0, []
+
+@dataclass(frozen=True)
+class RiskCore:
+    pm25: float
+    category: str
+    base: float
+    score: float
+    level: str
+    level_index: int
+    who_ratio: float
+    exceeds_who: bool
+    groups: tuple
+    multi: bool
+    surgery: bool
+    outdoor: bool
+    factor: float
+
+
+def assess(pm25_forecast: float, p: Profile) -> RiskCore:
+    pm25 = max(float(pm25_forecast), 0.0)
+    groups = groups_of(p)
+    factor = 1.0
     if groups or p.outdoor_activity:
         factor *= SENSITIVE_FACTOR
-        names = groups + (["активность на улице"] if p.outdoor_activity else [])
-        reasons.append("Группа риска: " + ", ".join(names))
-    if len(groups) >= 2:
+    multi = len(groups) >= 2
+    if multi:
         factor *= MULTI_FACTOR
-        reasons.append("Несколько факторов риска одновременно [допущение команды]")
     if p.recent_surgery:
         factor *= SURGERY_FACTOR
-        reasons.append("Восстановление после операции [допущение команды]")
-    return factor, groups, reasons
-
-
-def _advice(level: str, p: Profile, groups: list, pm25: float) -> list:
-    out = []
-
-    def add(text, source):
-        out.append(AdviceItem(text=text, source=source))
-
-    bad = level in ("Elevated", "High", "Very high")
-    severe = level in ("High", "Very high")
-    child = p.age < 18
-    old = p.age >= 65
-
-    # --- everyone ---
-    if level == "Low":
-        add("Хороший день для активности на улице.", "EPA")
-    elif level == "Moderate":
-        add("Можно быть на улице как обычно. Если вы особенно чувствительны и появились кашель или одышка, "
-            "сделайте нагрузку короче и легче.", "EPA")
-    elif level == "Elevated":
-        add("Сократите время на улице, особенно у автотрасс и других источников загрязнения.", "KGM")
-        add("Делайте нагрузку на улице короче и легче, чаще отдыхайте.", "EPA")
-    elif level == "High":
-        add("Сократите время на улице, особенно у автотрасс и других источников загрязнения.", "KGM")
-        add("Не занимайтесь спортом на улице, перенесите тренировку в помещение.", "МЗ РК, KGM")
-    else:
-        add("Не выходите на улицу без необходимости.", "МЗ РК")
-        add("Откажитесь от физической активности на улице.", "EPA, МЗ РК")
-
-    # --- indoors and mask ---
-    if severe:
-        add("Закройте окна и двери. Если есть очиститель воздуха или кондиционер с фильтром, включите его.", "МЗ РК")
-        add("Дома не курите, не зажигайте свечи и по возможности не жарьте еду.", "МЗ РК")
-        add("Если нужно выйти, наденьте маску, она должна плотно прилегать.", "МЗ РК")
-
-    # --- children ---
-    if child and bad:
-        add("Детям не стоит долго гулять и играть в подвижные игры на улице, лучше занятия дома.", "МЗ РК, KGM")
-    if child and level != "Low":
-        add("Следите за дыханием, кашлем и вялостью ребёнка. Если становится хуже, обратитесь к врачу.", "МЗ РК")
-
-    # --- pregnancy ---
-    if p.pregnant and bad:
-        add("Вредные вещества могут проникать через плаценту: не выходите на улицу без нужды "
-            "и откажитесь от долгих прогулок.", "МЗ РК, KGM")
-        add("Проветривайте помещение только тогда, когда воздух чистый.", "МЗ РК")
-
-    # --- elderly ---
-    if old and level != "Low":
-        add("При одышке, изменении давления или головокружении вызовите врача.", "МЗ РК")
-        add("Избегайте стресса.", "МЗ РК")
-
-    # --- heart and lungs ---
-    if (p.heart_disease or p.lung_disease) and level != "Low":
-        add("Берите с собой на улицу назначенные врачом лекарства.", "KGM")
-    if (p.takes_medication or old) and level != "Low":
-        add("Принимайте назначенные лекарства регулярно, как велел врач.", "МЗ РК")
-    if p.heart_disease and level != "Low":
-        add("Сердцебиение, одышка или необычная усталость могут быть признаком серьёзной проблемы: "
-            "свяжитесь с врачом.", "EPA")
-    if p.lung_disease and level != "Low":
-        add("Если у вас астма, следуйте своему плану действий и держите под рукой препарат быстрой помощи.", "EPA")
-    if (p.heart_disease or p.lung_disease or old or p.pregnant or child) and level != "Low":
-        add("В экстренном случае звоните 103 или 112.", "экстренные службы РК")
-
-    # --- other ---
-    if p.recent_surgery:
-        add("Спросите у врача, сколько времени вам можно быть на улице при грязном воздухе.", "TEAM")
-    if p.outdoor_activity and bad:
-        add("Вы планируете активность на улице: лучше перенесите её в помещение или на другое время.", "EPA")
-    if pm25 > WHO_24H:
-        add(f"Прогноз ({pm25:.0f} мкг/м³) выше суточной нормы ВОЗ ({WHO_24H:.0f} мкг/м³).", "WHO")
-    return out
-
-
-DISCLAIMER = ("Это информация, а не медицинская консультация. Сервис не заменяет врача. "
-              "Введённые данные используются только для расчёта и не сохраняются.")
-
-
-def assess(pm25_forecast: float, p: Profile) -> RiskResult:
-    factor, groups, reasons = sensitivity(p)
-    base = base_score(pm25_forecast)
-    score = base_score(pm25_forecast * factor)
-    level = level_name(score)
-    return RiskResult(
-        pm25_forecast=round(pm25_forecast, 1), base_score=round(base), score=round(score), level=level,
-        exceeds_who_24h_guideline=pm25_forecast > WHO_24H, reasons=reasons,
-        advice=_advice(level, p, groups, pm25_forecast), disclaimer=DISCLAIMER)
+    base = base_score(pm25)
+    score = base_score(pm25 * factor)
+    return RiskCore(
+        pm25=round(pm25, 1), category=category_id(pm25), base=round(base, 1), score=round(score, 1),
+        level=level_id(score), level_index=level_index(score), who_ratio=round(pm25 / WHO_24H, 1),
+        exceeds_who=pm25 > WHO_24H, groups=tuple(groups), multi=multi, surgery=p.recent_surgery,
+        outdoor=p.outdoor_activity, factor=round(factor, 2))

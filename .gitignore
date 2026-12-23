@@ -1,6 +1,41 @@
+# Credentials / private configuration (only .env.example is public)
 .env
-.venv
-venv
-__pycache__/
-*.pyc
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python environments, generated code and test caches
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Transient outputs and earlier releases/backups
+*.log
+*.pid
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.bak
+*.tmp
+app_backup*/
+app_before*/
+**/app_backup*/
+**/app_before*/
+
+# Live observations and local state (keep curated training/demo CSVs)
+data/live/
+data/runtime/
+data/cache/

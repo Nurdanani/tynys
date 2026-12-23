@@ -1,0 +1,12 @@
+services:
+  tynys:
+    build: .
+    image: tynys:latest
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TYNYS_DATA_MODE: ${TYNYS_DATA_MODE:-replay}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
