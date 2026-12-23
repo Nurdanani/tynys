@@ -1,4 +1,9 @@
-"""Loads the saved models and turns feature rows into forecasts."""
+"""Loads the saved regression model and turns feature rows into PM2.5 forecasts.
+
+The classifier trained in notebook 03 is not used by the service: it was trained with the old
+AQI class limits. Categories are computed from the forecast PM2.5 with the current limits
+(see aqi.py), so the category and the risk score always agree.
+"""
 import json
 
 import joblib
@@ -13,27 +18,37 @@ class ModelBundle:
         suffix = "" if version == "v1" else f"_{version}"
         meta = json.loads((MODELS_DIR / f"meta{suffix}.json").read_text())
         self.features = meta["features"]
-        self.classes = meta["class_order"]
-        self.bins = meta["bins"]
         self.regressor_name = meta["regressor"]
-        self.classifier_name = meta["classifier"]
         self.regressor = joblib.load(MODELS_DIR / f"pm25_regressor{suffix}.joblib")
-        self.classifier = joblib.load(MODELS_DIR / f"aqi_classifier{suffix}.joblib")
         self.version = version
 
-    def pm25_to_class(self, values) -> np.ndarray:
-        return pd.cut(np.clip(values, 0, None), bins=self.bins, labels=False).astype(int)
+    def explain(self, X: pd.DataFrame, top_k: int = 7) -> dict:
+        """Local model contributions in µg/m³. These are associations, NOT causal effects.
+
+        XGBoost's native pred_contribs implements TreeSHAP and sums to the *raw*
+        regression output before the non-negative clipping applied by predict().
+        """
+        import xgboost as xgb
+        frame = X[self.features]
+        # sklearn wrapper uses best_iteration automatically after early stopping.
+        # Match its tree range; using all trained trees gives a different number.
+        end = getattr(self.regressor, "best_iteration", None)
+        tree_range = (0, int(end) + 1) if end is not None else (0, 0)
+        values = self.regressor.get_booster().predict(
+            xgb.DMatrix(frame, feature_names=self.features), pred_contribs=True,
+            iteration_range=tree_range)
+        parts = values[0]
+        order = np.argsort(np.abs(parts[:-1]))[::-1][:top_k]
+        return {
+            "method": "XGBoost TreeSHAP (native pred_contribs)",
+            "baseline": round(float(parts[-1]), 2),
+            "raw_prediction": round(float(parts.sum()), 2),
+            "contributions": [{"feature": self.features[int(i)], "impact_ug_m3": round(float(parts[int(i)]), 2),
+                               "feature_value": round(float(frame.iloc[0, int(i)]), 3)} for i in order],
+            "caution": "Contributions explain the trained model, not causes or clinical risk. Correlated features share importance."
+        }
 
     def predict(self, X: pd.DataFrame) -> pd.DataFrame:
         """X has the model's feature columns and no NaN. Returns one row per input row."""
         pm = np.clip(self.regressor.predict(X[self.features]), 0, None)
-        proba = self.classifier.predict_proba(X[self.features])
-        cls = proba.argmax(axis=1)
-        out = pd.DataFrame({
-            "pm25_pred": pm.round(1),
-            "category_regression": [self.classes[i] for i in self.pm25_to_class(pm)],
-            "category_classifier": [self.classes[i] for i in cls],
-        }, index=X.index)
-        for i, name in enumerate(self.classes):
-            out[f"p_{i}"] = proba[:, i].round(3)
-        return out
+        return pd.DataFrame({"pm25_pred": pm.round(1)}, index=X.index)

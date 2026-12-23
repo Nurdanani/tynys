@@ -2,6 +2,13 @@
 .git
 .github
 .venv
-venv
 **/__pycache__
+**/.pytest_cache
 notebooks
+docs
+tools
+data/raw/openaq
+data/raw/stations_*.csv
+data/processed
+data/interim/pm25_weather_raw.csv
+service/tests
