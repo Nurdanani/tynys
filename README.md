@@ -40,6 +40,33 @@ The default quality requirements include at least three reporting stations and a
 - Open-Meteo for weather history and forecasts
 - Jupyter notebooks for data preparation, modeling, and evaluation
 
+## System architecture
+
+TYNYS uses a FastAPI backend to combine monitoring data, weather inputs, and a saved machine learning model. The frontend displays station measurements, location-based risk estimates, and explanations of the forecast.
+
+```mermaid
+flowchart TD
+    A[OpenAQ API v3] --> B[Dynamic station discovery and data quality checks]
+    W[Open-Meteo weather data] --> C[Feature preparation]
+    B --> C
+    H[Historical CSV data] --> F{Live data usable?}
+    B --> F
+    F -->|Yes| L[Live station measurements]
+    F -->|No| R[Historical demo with visible label]
+    L --> C
+    R --> C
+    C --> M[XGBoost PM2.5 forecast for +24 hours]
+    M --> X[TreeSHAP feature explanations]
+    M --> Q[Rule-based personal risk and guidance]
+    U[Address, geolocation, and user profile] --> Q
+    Q --> API[FastAPI endpoints]
+    X --> API
+    API --> UI[Leaflet map and multilingual web interface]
+    M --> V[Saved forecasts and later validation]
+```
+
+The XGBoost model predicts air pollution rather than individual medical outcomes. TreeSHAP explains the model prediction. Personal risk estimates and recommendations follow separate rules. When live observations are unavailable or do not pass freshness checks, the application presents a clearly labeled historical demonstration instead of presenting archived readings as current data.
+
 ## Run locally
 
 Python 3.12 is recommended. Keep the `data/`, `models/`, and `service/` directories together under the repository root.
