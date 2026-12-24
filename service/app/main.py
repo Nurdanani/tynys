@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
 from .aqi import category_id, category_index, base_score
@@ -127,6 +128,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Tynys: Almaty PM2.5 forecast and personal risk", version="1.0.0", lifespan=lifespan)
 
 
+# Website static files, preserving the existing API.
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 # ---------- schemas ----------
 class StationForecast(BaseModel):
     sensor_id: int
@@ -495,4 +498,9 @@ def forecast_explain(sensor_id: int = Query(...)):
 
 @app.get("/", include_in_schema=False)
 def home():
+    return FileResponse(Path(__file__).parent / "index.html")
+
+
+@app.get("/app", include_in_schema=False)
+def interactive_map():
     return FileResponse(Path(__file__).parent / "map.html")

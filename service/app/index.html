@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ecf8ef">
+  <meta name="description" content="TYNYS — PM2.5 air-quality forecasting, interactive maps and personalized guidance for Almaty.">
+  <title>TYNYS — Дышите осознанно</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script src="/static/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="ui.site.skip">Перейти к содержимому</a>
+  <div class="site-shell">
+    <header class="site-header" id="top">
+      <nav class="nav container" aria-label="Primary navigation">
+        <a class="brand" href="#home" aria-label="TYNYS home"><span class="brand-mark" aria-hidden="true"><span class="brand-leaf">✦</span></span><span>TYNYS<span class="brand-dot">.</span></span></a>
+        <div class="nav-links" id="nav-links">
+          <a href="#about" data-i18n="ui.site.nav.about">О проекте</a>
+          <a href="#how" data-i18n="ui.site.nav.how">Как работает</a>
+          <a href="#why" data-i18n="ui.site.nav.why">Почему важно</a>
+          <a href="#science" data-i18n="ui.site.nav.science">ML-модель</a>
+          <a href="#faq" data-i18n="ui.site.nav.faq">Вопросы</a>
+        </div>
+        <div class="nav-actions">
+          <div class="language-control" role="group" aria-label="Language">
+            <button type="button" class="language-button" data-lang="ru" aria-pressed="true">RU</button>
+            <button type="button" class="language-button" data-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="language-button" data-lang="kk" aria-pressed="false">KZ</button>
+          </div>
+          <a class="nav-cta" href="#demo"><span data-i18n="ui.site.nav.demo">Открыть карту</span><span aria-hidden="true">↗</span></a>
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero-section" id="home" aria-labelledby="hero-title">
+        <div class="hero-haze hero-haze-left" aria-hidden="true"></div><div class="hero-haze hero-haze-right" aria-hidden="true"></div>
+        <div class="container hero-layout">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="status-pulse"></span><span data-i18n="ui.site.hero.eyebrow">ВОЗДУХ ГОРОДА · АЛМАТЫ</span></span>
+            <h1 id="hero-title"><span data-i18n="ui.site.hero.title1">Понимайте воздух.</span><br><em data-i18n="ui.site.hero.title2">Дышите свободнее.</em></h1>
+            <p class="hero-desc" data-i18n="ui.site.hero.desc">Узнавайте о качестве воздуха в Алматы, смотрите прогноз PM₂.₅ на 24 часа и получайте рекомендации с учётом ваших индивидуальных особенностей.</p>
+            <div class="hero-buttons">
+              <a class="button button-primary" href="#demo"><span data-i18n="ui.site.hero.cta">Исследовать карту</span><span aria-hidden="true">↗</span></a>
+              <a class="button button-outline" href="#how"><span data-i18n="ui.site.hero.secondary">Как это работает</span><span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-facts">
+              <div><strong>24h</strong><span data-i18n="ui.site.hero.fact1">Горизонт прогноза</span></div>
+              <div class="fact-divider"></div>
+              <div><strong>PM₂.₅</strong><span data-i18n="ui.site.hero.fact2">Главный показатель</span></div>
+              <div class="fact-divider"></div>
+              <div><strong>3</strong><span data-i18n="ui.site.hero.fact3">Языка интерфейса</span></div>
+            </div>
+          </div>
+          <div class="hero-art-area" aria-hidden="true">
+            <span class="hero-orbit hero-orbit-1"></span><span class="hero-orbit hero-orbit-2"></span>
+            <img class="hero-globe" src="/static/img/eco-globe.svg" alt="" width="640" height="640" fetchpriority="high">
+            <div class="floating-badge floating-badge-top"><span class="badge-icon badge-icon-leaf">✳</span><span><b>Clean air</b><small data-i18n="ui.site.hero.float1">Better decisions</small></span></div>
+            <div class="floating-badge floating-badge-bottom"><span class="badge-icon badge-icon-chart">↗</span><span><b>ML + SHAP</b><small data-i18n="ui.site.hero.float2">Forecast & insight</small></span></div>
+          </div>
+        </div>
+        <div class="hero-scroll" aria-hidden="true"><span></span></div>
+      </section>
+
+      <div class="source-strip"><div class="container source-strip-inner"><span data-i18n="ui.site.sources.label">Данные и технологии</span><strong>OpenAQ</strong><strong>Open-Meteo</strong><strong>XGBoost</strong><strong>TreeSHAP</strong><strong>OpenStreetMap</strong></div></div>
+
+      <section class="section about-section" id="about" aria-labelledby="about-title">
+        <div class="container about-grid">
+          <div class="section-intro">
+            <span class="section-kicker" data-i18n="ui.site.about.kicker">ЗНАКОМЬТЕСЬ С TYNYS</span>
+            <h2 class="section-title" id="about-title" data-i18n="ui.site.about.title">Когда данные о воздухе становятся понятными.</h2>
+            <p class="section-description" data-i18n="ui.site.about.desc">TYNYS превращает измерения загрязнения воздуха и прогноз машинного обучения в информацию, которую можно использовать при планировании дня. Проект создан для жителей Алматы.</p>
+            <a class="text-link" href="#demo"><span data-i18n="ui.site.about.link">Попробовать TYNYS</span><span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card feature-card-green"><div class="feature-icon">⌁</div><h3 data-i18n="ui.site.about.card1.title">Карта города</h3><p data-i18n="ui.site.about.card1.desc">Станции мониторинга, поиск адреса и выбор точки на карте Алматы.</p></article>
+            <article class="feature-card"><div class="feature-icon">◷</div><h3 data-i18n="ui.site.about.card2.title">Прогноз на сутки</h3><p data-i18n="ui.site.about.card2.desc">Модель XGBoost оценивает концентрацию PM₂.₅ через 24 часа.</p></article>
+            <article class="feature-card"><div class="feature-icon">♡</div><h3 data-i18n="ui.site.about.card3.title">С учётом особенностей</h3><p data-i18n="ui.site.about.card3.desc">Информационная оценка риска зависит от возраста и выбранного профиля.</p></article>
+            <article class="feature-card feature-card-dark"><div class="feature-icon">✳</div><h3 data-i18n="ui.site.about.card4.title">Прозрачный результат</h3><p data-i18n="ui.site.about.card4.desc">SHAP показывает факторы прогноза, а режим данных обозначается явно.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section how-section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-heading centered"><span class="section-kicker" data-i18n="ui.site.how.kicker">ПРОСТО И ПОЛЕЗНО</span><h2 class="section-title" id="how-title" data-i18n="ui.site.how.title">Четыре шага к более осознанному дню.</h2><p class="section-description" data-i18n="ui.site.how.desc">От выбора места до практических рекомендаций — в одном сервисе.</p></div>
+          <div class="steps-grid">
+            <article class="step-card"><span class="step-number">01</span><div class="step-icon">◎</div><h3 data-i18n="ui.site.how.s1.title">Выберите место</h3><p data-i18n="ui.site.how.s1.desc">Найдите адрес или укажите точку на карте.</p></article>
+            <article class="step-card"><span class="step-number">02</span><div class="step-icon">◉</div><h3 data-i18n="ui.site.how.s2.title">Добавьте профиль</h3><p data-i18n="ui.site.how.s2.desc">Укажите возраст и важные для вас условия.</p></article>
+            <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3 data-i18n="ui.site.how.s3.title">Посмотрите прогноз</h3><p data-i18n="ui.site.how.s3.desc">Получите прогноз PM₂.₅ и пояснение модели.</p></article>
+            <article class="step-card"><span class="step-number">04</span><div class="step-icon">✧</div><h3 data-i18n="ui.site.how.s4.title">Получите советы</h3><p data-i18n="ui.site.how.s4.desc">Посмотрите информационные рекомендации по профилю.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section why-section" id="why" aria-labelledby="why-title">
+        <div class="container why-grid">
+          <div class="why-visual" aria-hidden="true"><div class="why-sun"></div><div class="why-hill why-hill-one"></div><div class="why-hill why-hill-two"></div><div class="why-leaf why-leaf-one"></div><div class="why-leaf why-leaf-two"></div><div class="why-visual-caption">ALMATY <span>43°14′N · 76°57′E</span></div></div>
+          <div class="why-copy"><span class="section-kicker" data-i18n="ui.site.why.kicker">ПОЧЕМУ ЭТО ВАЖНО</span><h2 class="section-title" id="why-title" data-i18n="ui.site.why.title">Качество воздуха влияет на обычные решения.</h2><p class="section-description" data-i18n="ui.site.why.desc">Качество воздуха меняется в зависимости от места и времени. Люди с разной чувствительностью могут по-разному реагировать на одно и то же загрязнение.</p><div class="why-bullets"><div><span class="check">✓</span><span data-i18n="ui.site.why.p1">Удобнее планировать прогулки и активность на улице.</span></div><div><span class="check">✓</span><span data-i18n="ui.site.why.p2">Проще понять, когда стоит быть осторожнее.</span></div><div><span class="check">✓</span><span data-i18n="ui.site.why.p3">Видно, откуда взялись данные и прогноз.</span></div></div></div>
+        </div>
+      </section>
+
+      <section class="section demo-section" id="demo" aria-labelledby="demo-title">
+        <div class="container">
+          <div class="demo-heading"><div><span class="section-kicker section-kicker-light" data-i18n="ui.site.demo.kicker">ПОПРОБУЙТЕ САМИ</span><h2 class="section-title" id="demo-title" data-i18n="ui.site.demo.title">Ваш город. Ваш воздух. Ваш выбор.</h2><p class="section-description" data-i18n="ui.site.demo.desc">Выберите точку на карте, настройте профиль и посмотрите прогноз с рекомендациями.</p></div><div class="demo-actions"><span id="source-status" class="data-status" role="status" aria-live="polite"><span class="status-dot"></span><span data-i18n="ui.site.demo.checking">Проверяем источник данных…</span></span><a class="button button-light" href="/app" target="_blank" rel="noopener"><span data-i18n="ui.site.demo.fullscreen">Развернуть приложение</span><span aria-hidden="true">↗</span></a></div></div>
+          <div class="demo-browser"><div class="browser-chrome"><div class="browser-dots"><i></i><i></i><i></i></div><span class="browser-url">tynys / interactive air map</span><span class="browser-right">↗</span></div><iframe id="demo-iframe" src="/app" title="TYNYS interactive map and personal risk assessment" loading="lazy" allow="geolocation" referrerpolicy="same-origin"></iframe></div>
+          <p class="demo-footnote" data-i18n="ui.site.demo.note">Режим Archive / Demo показывает исторические данные. Live включается только при доступных и актуальных измерениях OpenAQ.</p>
+        </div>
+      </section>
+
+      <section class="section science-section" id="science" aria-labelledby="science-title"><div class="container"><div class="science-heading"><div><span class="section-kicker" data-i18n="ui.site.science.kicker">ВНУТРИ ТЕХНОЛОГИИ</span><h2 class="section-title" id="science-title" data-i18n="ui.site.science.title">Не просто цифры. Объяснимый прогноз.</h2></div><p class="section-description" data-i18n="ui.site.science.desc">Система объединяет измерения станций, метеоданные, машинное обучение и отдельные прозрачные правила для рекомендаций.</p></div><div class="science-cards"><div class="science-card"><div class="science-card-top"><span class="science-icon">◷</span><span>01 / DATA</span></div><strong>OpenAQ + Open-Meteo</strong><p data-i18n="ui.site.science.c1">Измерения PM₂.₅ и погодные параметры используются как входные данные.</p></div><div class="science-card"><div class="science-card-top"><span class="science-icon">⌁</span><span>02 / MODEL</span></div><strong>XGBoost · +24h</strong><p data-i18n="ui.site.science.c2">Модель оценивает концентрацию PM₂.₅ на 24 часа вперёд.</p></div><div class="science-card"><div class="science-card-top"><span class="science-icon">✳</span><span>03 / EXPLAIN</span></div><strong>TreeSHAP + rules</strong><p data-i18n="ui.site.science.c3">Объяснение прогноза и отдельные правила для личного показателя риска.</p></div></div><div class="evaluation-strip"><div><span data-i18n="ui.site.science.eval">Историческая тестовая выборка · XGBoost</span><strong>19.99 <small>µg/m³ MAE</small></strong></div><p data-i18n="ui.site.science.caveat">MAE измерена на исторических данных, это не подтверждённая точность Live-прогнозов. TYNYS не ставит медицинских диагнозов.</p></div></div></section>
+
+      <section class="section faq-section" id="faq" aria-labelledby="faq-title"><div class="container faq-grid"><div><span class="section-kicker" data-i18n="ui.site.faq.kicker">ХОРОШО ЗНАТЬ</span><h2 class="section-title" id="faq-title" data-i18n="ui.site.faq.title">Частые вопросы</h2><p class="section-description" data-i18n="ui.site.faq.desc">Прозрачность — часть TYNYS. Мы отдельно показываем источник данных и ограничения результатов.</p></div><div class="faq-accordion"><details open><summary><span data-i18n="ui.site.faq.q1">Это медицинский диагноз?</span><span class="faq-plus">+</span></summary><p data-i18n="ui.site.faq.a1">Нет. Персональный показатель риска основан на информационных правилах и не заменяет консультацию врача.</p></details><details><summary><span data-i18n="ui.site.faq.q2">Почему иногда отображается Archive / Demo?</span><span class="faq-plus">+</span></summary><p data-i18n="ui.site.faq.a2">Если актуальные показания станций недоступны или не проходят проверки качества, система честно использует историческую демонстрацию.</p></details><details><summary><span data-i18n="ui.site.faq.q3">Прогноз и персональный риск — это одно и то же?</span><span class="faq-plus">+</span></summary><p data-i18n="ui.site.faq.a3">Нет. XGBoost прогнозирует PM₂.₅. Личный показатель риска и рекомендации рассчитываются отдельно по правилам с учётом профиля.</p></details><details><summary><span data-i18n="ui.site.faq.q4">Где посмотреть исходный код?</span><span class="faq-plus">+</span></summary><p><span data-i18n="ui.site.faq.a4">Код, описание методов и ограничения находятся в репозитории проекта.</span> <a href="https://github.com/Nurdanani/tynys" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p></details></div></div></section>
+    </main>
+    <footer class="site-footer"><div class="container footer-top"><div><a class="brand brand-footer" href="#home"><span class="brand-mark"><span class="brand-leaf">✦</span></span><span>TYNYS<span class="brand-dot">.</span></span></a><p data-i18n="ui.site.footer.desc">Умный взгляд на воздух Алматы. Исследовательский ML-проект.</p></div><div class="footer-links"><a href="#about" data-i18n="ui.site.nav.about">О проекте</a><a href="#how" data-i18n="ui.site.nav.how">Как работает</a><a href="#demo" data-i18n="ui.site.nav.demo">Открыть карту</a><a href="https://github.com/Nurdanani/tynys" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div><div class="container footer-bottom"><span>© 2026 TYNYS · Almaty</span><span data-i18n="ui.site.footer.note">Информационный сервис, не медицинская консультация.</span></div></footer>
+  </div>
+</body>
+</html>

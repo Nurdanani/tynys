@@ -1,0 +1,40 @@
+<svg width="640" height="640" viewBox="0 0 640 640" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of a green world with mountains, trees and clean energy">
+<defs>
+ <linearGradient id="outer" x1="104" y1="62" x2="518" y2="556" gradientUnits="userSpaceOnUse"><stop stop-color="#9BDC55"/><stop offset=".35" stop-color="#3AB974"/><stop offset=".78" stop-color="#0E7E68"/><stop offset="1" stop-color="#075A60"/></linearGradient>
+ <linearGradient id="rim" x1="150" y1="70" x2="516" y2="544" gradientUnits="userSpaceOnUse"><stop stop-color="#CAF780"/><stop offset=".44" stop-color="#62C767"/><stop offset="1" stop-color="#1D9E69"/></linearGradient>
+ <linearGradient id="sky" x1="266" y1="130" x2="336" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#A4EBDF"/><stop offset=".55" stop-color="#E7FAED"/><stop offset="1" stop-color="#A6DCC6"/></linearGradient>
+ <linearGradient id="mountain" x1="206" y1="322" x2="385" y2="475"><stop stop-color="#4F9E83"/><stop offset="1" stop-color="#175E60"/></linearGradient>
+ <linearGradient id="land" x1="100" y1="384" x2="511" y2="536"><stop stop-color="#95D85B"/><stop offset=".7" stop-color="#3EAC6A"/><stop offset="1" stop-color="#1D8868"/></linearGradient>
+ <linearGradient id="trunk" x1="396" y1="300" x2="434" y2="473"><stop stop-color="#B56A42"/><stop offset="1" stop-color="#764B38"/></linearGradient>
+ <radialGradient id="sun" cx="0" cy="0" r="1" gradientTransform="translate(260 235) rotate(90) scale(80)"><stop stop-color="#FFF6A9"/><stop offset=".55" stop-color="#FFE377"/><stop offset="1" stop-color="#F8D460" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="28" y="28" width="590" height="600" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="drop" x="60" y="32" width="528" height="540" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#185F51" flood-opacity=".24"/></filter>
+ <clipPath id="world"><circle cx="320" cy="301" r="196"/></clipPath>
+</defs>
+<ellipse cx="331" cy="548" rx="197" ry="32" fill="#5CA57B" opacity=".23" filter="url(#shadow)"/>
+<g filter="url(#drop)"><circle cx="320" cy="301" r="238" fill="url(#outer)"/><circle cx="320" cy="301" r="224" stroke="#D6F49A" stroke-width="7" stroke-opacity=".75"/><circle cx="320" cy="301" r="207" fill="url(#rim)"/><circle cx="320" cy="301" r="195" fill="url(#sky)"/></g>
+<g clip-path="url(#world)">
+ <circle cx="268" cy="224" r="87" fill="url(#sun)"/>
+ <circle cx="267" cy="224" r="34" fill="#FFE477"/>
+ <path d="M84 443C152 387 180 382 219 407C258 331 295 339 346 406C382 354 441 360 567 441V538H84V443Z" fill="url(#mountain)"/>
+ <path d="M177 404L217 348L245 399L231 387L215 393L205 374L188 404H177Z" fill="#D5F6EB" opacity=".9"/>
+ <path d="M287 406L344 324L391 410L371 394L359 402L343 356L320 390L304 383L287 406Z" fill="#EAFBF5" opacity=".96"/>
+ <path d="M67 465C182 403 270 437 324 456C416 394 529 429 574 456V565H67V465Z" fill="url(#land)"/>
+ <path d="M105 510C217 449 366 464 549 498" stroke="#D2EE86" stroke-width="20" stroke-linecap="round" opacity=".72"/>
+ <path d="M106 533C210 489 339 496 533 526" stroke="#4DAE72" stroke-width="19" stroke-linecap="round"/>
+ <!-- wind turbines -->
+ <g stroke="#F6FFF9" stroke-linecap="round" stroke-linejoin="round"><path d="M200 432V357M226 440V381" stroke-width="5"/><circle cx="200" cy="356" r="5" fill="#fff" stroke-width="2"/><circle cx="226" cy="380" r="4" fill="#fff" stroke-width="2"/>
+ <path d="M200 356L201 311M200 356L165 384M200 356L239 378M226 380L228 344M226 380L201 397M226 380L255 399" stroke-width="5"/></g>
+ <!-- village -->
+ <g><rect x="264" y="417" width="51" height="35" rx="2" fill="#FAFFF6"/><path d="M257 420L290 397L322 420" fill="#E8FFF7" stroke="#527E75" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="280" y="432" width="11" height="20" rx="2" fill="#91C7A6"/><rect x="299" y="432" width="8" height="8" rx="1" fill="#6ACAB7"/>
+ <rect x="335" y="424" width="48" height="32" rx="2" fill="#FEFFF7"/><path d="M329 425L359 404L389 425" fill="#F5FFF9" stroke="#537B6B" stroke-width="6"/><rect x="350" y="439" width="8" height="8" fill="#6CC8B7"/><rect x="366" y="439" width="8" height="8" fill="#6CC8B7"/>
+ <path d="M316 458C340 453 360 454 396 480" stroke="#E7F7D2" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+ <!-- hero tree -->
+ <g><path d="M426 468C424 428 423 396 427 354M425 389C399 373 396 354 394 334M427 386C451 368 463 339 470 322M423 414C399 411 389 396 376 386" stroke="url(#trunk)" stroke-width="21" stroke-linecap="round"/><path d="M420 379C384 390 360 356 368 323C344 302 358 265 387 257C389 228 425 216 445 238C469 223 498 243 494 267C526 276 527 305 509 320C511 357 471 373 450 357C441 372 432 378 420 379Z" fill="#2D9864"/><path d="M392 263C399 236 424 223 446 237C472 221 489 244 493 266C520 279 524 301 506 320C481 341 444 323 434 307C417 330 385 321 369 304" fill="#5CC56C"/><path d="M382 290C374 308 384 328 408 333M452 251C474 253 483 275 482 287" stroke="#8DE17D" stroke-width="12" stroke-linecap="round" opacity=".85"/></g>
+ <ellipse cx="320" cy="499" rx="200" ry="18" fill="#2A8969" opacity=".13"/>
+</g>
+<!-- floating air cloud outside circle -->
+<g fill="#FFF" opacity=".96"><path d="M93 228C85 217 91 197 105 192C107 174 127 166 140 179C154 170 169 182 168 195C186 196 194 218 183 228H93Z"/><path d="M482 213C479 201 487 188 498 189C504 171 530 166 539 184C556 180 567 193 565 207C585 205 595 222 590 233H482V213Z"/></g>
+<g fill="none" stroke="#257B6C" stroke-width="3.2" stroke-linecap="round"><path d="M129 131q12-14 24 0q12-14 24 0"/><path d="M476 137q12-14 24 0q12-14 24 0"/><path d="M508 382q9-11 18 0q9-11 18 0"/></g>
+<g fill="#F6FFF9" opacity=".6"><circle cx="165" cy="316" r="4"/><circle cx="489" cy="441" r="5"/><circle cx="467" cy="172" r="3"/></g>
+</svg>

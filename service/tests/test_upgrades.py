@@ -30,7 +30,7 @@ def test_quality_and_graph_and_explanation_are_grounded():
         assert client.get('/history', params={'sensor_id': -1}).status_code == 404
         assert client.get('/history', params={'sensor_id': sid, 'hours': 100}).status_code == 422
         assert client.get('/forecast/explain', params={'sensor_id': -1}).status_code == 404
-        html = client.get('/').text
+        html = client.get('/app').text
         assert 'tile.openstreetmap.org' in html and 'cartocdn.com' not in html
         assert '/forecast/explain' in html and '/history?' in html
         health = client.get('/health').json()
