@@ -70,6 +70,33 @@ REFS = {
         },
         "checked": CHECKED,
     },
+    "EPA_PM": {
+        "url": "https://www.airnow.gov/sites/default/files/2023-03/air-quality-guide-for-particle-pollution_0.pdf",
+        "name": {
+            "en": "US EPA: Air Quality Guide for Particle Pollution (2023)",
+            "ru": "US EPA: руководство по загрязнению воздуха частицами (2023)",
+            "kk": "US EPA: ауаның бөлшектермен ластануы жөніндегі нұсқаулық (2023)",
+        },
+        "checked": "2026-12-24",
+    },
+    "EPA_BROCHURE": {
+        "url": "https://des.sc.gov/sites/des/files/Library/ML-025309.pdf",
+        "name": {
+            "en": "US EPA: Particle Pollution and Your Health",
+            "ru": "US EPA: загрязнение частицами и ваше здоровье",
+            "kk": "US EPA: бөлшектермен ластану және денсаулығыңыз",
+        },
+        "checked": "2026-12-24",
+    },
+    "ALLERGY_UK": {
+        "url": "https://www.allergyuk.org/resources/outdoor-air-quality-factsheet",
+        "name": {
+            "en": "Allergy UK: Outdoor Air Quality factsheet",
+            "ru": "Allergy UK: памятка о качестве наружного воздуха",
+            "kk": "Allergy UK: сыртқы ауа сапасы туралы жадынама",
+        },
+        "checked": "2026-12-24",
+    },
     "DATA": {
         "url": None,
         "name": {

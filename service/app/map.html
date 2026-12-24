@@ -181,6 +181,9 @@ ul.plain li{line-height:1.54;margin-bottom:10px}
  .step{padding:11px 0}.chips{gap:6px}.chip{padding:8px 9px}
  .legend{display:none}.leaflet-control-zoom{margin-bottom:70vh!important}
 }
+.mine{border:2px solid var(--accent);border-radius:15px;padding:12px 14px;margin:12px 0;background:var(--soft)}
+.mine h3,h3.general{font-size:15px;margin:0 0 6px}.mine h4{font-size:13px;margin:10px 0 4px;color:#055c4d}
+.mine .none{font-size:12.5px;color:var(--muted);margin:0}h3.general{margin-top:16px}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -727,6 +730,14 @@ function refs(ids, order) {
 function items(list, order) {
   return "<ul class='plain'>" + list.map(a => "<li>" + esc(a.text) + refs(a.sources, order) + "</li>").join("") + "</ul>";
 }
+function adviceHtml(r, order) {
+  const mine = (r.personal || []).map(b => "<h4>" + esc(b.title) + "</h4>" +
+    (b.items.length ? items(b.items, order) : "<p class='none'>" + esc(b.note) + "</p>")).join("");
+  const general = r.advice.filter(a => !(r.personal || []).length || !a.group);
+  if (!mine) return items(general, order);
+  return "<section class='mine'><h3>" + esc(I18N["ui.personal_title"]) + "</h3>" + mine + "</section>" +
+    "<h3 class='general'>" + esc(I18N["ui.general_advice"]) + "</h3>" + items(general, order);
+}
 function ring(score, color) {
   const C = 2 * Math.PI * 50, len = (C * Math.min(score, 100) / 100).toFixed(1);
   return "<div class='ring'><svg width='118' height='118' viewBox='0 0 118 118'>" +
@@ -759,7 +770,7 @@ function peopleHtml(me, people) {
     "<span class='lvl' style='background:" + COLORS[level] + "'>" + esc(levelName) + "</span></div></div>" +
     "<ul>" + advice.map(a => "<li>" + esc(a.text) + "</li>").join("") + "</ul></div>";
   return "<h3 style='margin:4px 0'>" + esc(I18N["ui.compare_title"]) + "</h3><p class='lead'>" + esc(I18N["ui.compare_hint"]) + "</p><div class='people'>" +
-    card(I18N["ui.you"], "", me.score, me.level, me.level_name, me.advice.slice(0, 3), "me") +
+    card(I18N["ui.you"], "", me.score, me.level, me.level_name, [...me.advice].sort((a, b) => !!b.group - !!a.group).slice(0, 3), "me") +
     people.map(p => card(p.name, p.about, p.score, p.level, p.level_name, p.advice, "")).join("") + "</div>";
 }
 
@@ -807,7 +818,7 @@ async function showRisk() {
         tr('Прогноз +24 ч от архивной даты', 'Forecast +24h from archive date', 'Архив күнінен +24 сағ болжам') : I18N["ui.forecast_24h"]) + "</div></div>" +
       (evidence ? "<div class='evidence'><strong>PM₂.₅ · "+esc(tr('История и прогноз на +24 часа','History and +24h forecast','Тарих және +24 сағат болжам'))+"</strong>"+trendSvg(evidence.h,evidence.q)+"</div>" : "") +
       "<div class='tabs' role='tablist'>" + tabs.map(t => "<button class='tab' role='tab' data-tab='" + t[0] + "'>" + esc(t[1]) + "</button>").join("") + "</div>" +
-      "<div class='pane' data-pane='do'>" + items(r.advice, order) + "</div>" +
+      "<div class='pane' data-pane='do'>" + adviceHtml(r, order) + "</div>" +
       (r.wellbeing ? "<div class='pane' data-pane='care' hidden>" + wellbeingHtml(r.wellbeing, order) + "</div>" : "") +
       "<div class='pane' data-pane='why' hidden><ul class='plain'>" + r.reasons.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul></div>" +
       "<div class='pane' data-pane='ml' hidden>" + (evidence?mlHtml(evidence):esc(tr('Объяснение модели пока недоступно','Model explanation unavailable','Модель түсіндірмесі қолжетімсіз'))) + "</div>" +

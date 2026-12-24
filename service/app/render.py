@@ -26,6 +26,17 @@ def reasons(core: RiskCore, lang: str) -> list:
     return out
 
 
+def personal_blocks(core: RiskCore, adv: list, lang: str) -> list:
+    """One block per selected condition, also when there is nothing extra to do today."""
+    out = []
+    for g in list(core.groups) + (["surgery"] if core.surgery else []):
+        name = t("ui.surgery" if g == "surgery" else f"group.{g}", lang)
+        items = [a for a in adv if a["group"] == g]
+        out.append({"group": g, "title": name[:1].upper() + name[1:], "items": items,
+                    "note": None if items else t("ui.personal_none", lang)})
+    return out
+
+
 def collect_sources(blocks_of_items) -> list:
     seen = []
     for items in blocks_of_items:
@@ -55,6 +66,7 @@ def risk_payload(pm25_forecast: float, profile: Profile, lang: str) -> dict:
         "exceeds_who": core.exceeds_who,
         "reasons": reasons(core, lang),
         "advice": adv,
+        "personal": personal_blocks(core, adv, lang),
         "wellbeing": wb,
         "sources": describe(ids, lang),
         "sources_checked": CHECKED,

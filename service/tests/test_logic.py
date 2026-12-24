@@ -122,7 +122,8 @@ def test_group_specific_advice():
     assert "asthma_plan" in ids(heavy, Profile(lung_disease=True))
     assert "surgery_doctor" in ids(heavy, Profile(recent_surgery=True))
     assert "outdoor_plan" in ids(heavy, Profile(outdoor_activity=True))
-    assert "chronic_bp" in ids(heavy, Profile(diabetes=True)) and "chronic_bp" in ids(heavy, Profile(allergies=True))
+    assert "diabetes_care" in ids(heavy, Profile(diabetes=True)) and "allergy_care" in ids(heavy, Profile(allergies=True))
+    assert "chronic_bp" not in ids(heavy, Profile(diabetes=True)) and "chronic_bp" not in ids(heavy, Profile(allergies=True))
     assert "chronic_bp" not in ids(heavy, Profile())
 
 
@@ -220,3 +221,15 @@ def test_no_empty_text_or_open_placeholder_for_any_combination():
                 assert 1.0 <= r["score"] <= 100.0
                 assert r["level"] in ["low", "moderate", "elevated", "high", "very_high"]
                 assert r["advice"], (age, pm, combo)      # there is always something to say
+
+
+def test_personal_blocks_differ_by_condition():
+    from app.render import risk_payload
+    seen = set()
+    for field, group in [("lung_disease", "lung"), ("heart_disease", "heart"), ("diabetes", "diabetes"), ("allergies", "allergies")]:
+        block = risk_payload(40, Profile(**{field: True}), "ru")["personal"]
+        assert [b["group"] for b in block] == [group] and block[0]["items"]
+        seen.add(tuple(a["id"] for a in block[0]["items"]))
+    assert len(seen) == 4
+    assert risk_payload(40, Profile(), "ru")["personal"] == []
+    assert risk_payload(5, Profile(diabetes=True), "ru")["personal"][0]["note"]

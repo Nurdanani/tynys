@@ -43,6 +43,10 @@ _("ui.choose_point", "Choose a point on the map and press the button again.", "�
 _("ui.pm_now", "PM2.5 now", "PM2.5 сейчас", "PM2.5 қазір")
 _("ui.why_score", "Why this score", "Почему такая оценка", "Неліктен осындай баға")
 _("ui.advice", "What to do", "Что делать", "Не істеу керек")
+_("ui.personal_title", "For your health conditions", "Для ваших особенностей здоровья", "Денсаулық ерекшеліктеріңізге арналған")
+_("ui.personal_none", "No extra steps for this condition at today's forecast level.",
+  "При таком прогнозе дополнительных мер для этого состояния нет.", "Мұндай болжам кезінде бұл жағдайға қосымша шара жоқ.")
+_("ui.general_advice", "General advice", "Общие советы", "Жалпы кеңестер")
 _("ui.sources", "Sources", "Источники", "Дереккөздер")
 _("ui.no_link", "no web page", "нет страницы", "веб-бет жоқ")
 _("ui.score_unit", "out of 100", "из 100", "100-ден")
@@ -205,6 +209,23 @@ _("advice.first_signs_help", "At the first signs of feeling unwell, get medical 
 _("advice.emergency", "For chest pain, severe shortness of breath or fainting, call an ambulance (103) or the emergency number 112.",
   "При боли в груди, сильной одышке или обмороке вызывайте скорую помощь (103) или службу спасения 112.",
   "Кеудедегі ауырсыну, қатты ентігу немесе естен тану кезінде жедел жәрдем (103) немесе 112 нөміріне қоңырау шалыңыз.")
+
+_("advice.lung_watch",
+  "With asthma or another lung disease, watch for coughing and shortness of breath. Make outdoor activity shorter and less intense.",
+  "При астме и других болезнях лёгких следите за кашлем и одышкой. Сделайте нагрузку на улице короче и легче.",
+  "Демікпе немесе өкпенің басқа ауруы болса, жөтел мен ентігуді қадағалаңыз. Даладағы жүктемені қысқартып, жеңілдетіңіз.")
+_("advice.heart_watch",
+  "With heart disease or high blood pressure, watch how you feel. If you notice palpitations, shortness of breath or unusual tiredness, contact your doctor.",
+  "При болезнях сердца или высоком давлении следите за самочувствием. Если появились сердцебиение, одышка или необычная усталость, обратитесь к врачу.",
+  "Жүрек ауруы немесе жоғары қан қысымы болса, көңіл-күйіңізді қадағалаңыз. Жүрек қағуы, ентігу не әдеттен тыс шаршау байқалса, дәрігерге қаралыңыз.")
+_("advice.diabetes_care",
+  "Diabetes may make you more sensitive to polluted air, partly because of the heart. Lower your outdoor activity, contact your doctor if you notice palpitations, shortness of breath or unusual tiredness, and keep checking your blood sugar as your doctor advised.",
+  "При диабете чувствительность к загрязнённому воздуху может быть выше, в том числе из-за нагрузки на сердце. Снизьте активность на улице, при сердцебиении, одышке или необычной усталости обратитесь к врачу и контролируйте сахар крови так, как рекомендовал врач.",
+  "Қант диабеті кезінде ластанған ауаға сезімталдық жоғары болуы мүмкін, оның ішінде жүрекке байланысты. Даладағы белсенділікті азайтыңыз, жүрек қағуы, ентігу не әдеттен тыс шаршау болса, дәрігерге қаралыңыз және қандағы қантты дәрігер айтқандай бақылаңыз.")
+_("advice.allergy_care",
+  "With an allergic disease, polluted air may make symptoms worse. Check the air quality before going out, spend less time outside when it is high, and in a car keep the windows closed with the air recirculating.",
+  "При аллергии загрязнённый воздух может усиливать симптомы. Проверяйте качество воздуха перед выходом, при высоком загрязнении меньше бывайте на улице, а в машине закрывайте окна и включайте рециркуляцию.",
+  "Аллергия кезінде ластанған ауа белгілерді күшейтуі мүмкін. Шығар алдында ауа сапасын тексеріңіз, ластану жоғары болса, далада азырақ болыңыз, көлікте терезені жауып, ішкі ауа айналымын қосыңыз.")
 
 # ---------------------------------------------------------------- wellbeing
 _("wb.title", "Taking care of yourself", "Забота о себе", "Өзіңізге қамқорлық")

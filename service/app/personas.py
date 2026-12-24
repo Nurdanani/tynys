@@ -13,7 +13,8 @@ PERSONAS = [
 # advice that says something about the person comes first on the small cards
 SPECIFIC_FIRST = [
     "child_stay_in", "child_no_long_walks", "pregnant_stay_in", "pregnant_no_long_walks", "older_limit",
-    "chronic_meds", "chronic_bp", "asthma_plan", "heart_symptoms", "outdoor_plan", "surgery_doctor",
+    "asthma_plan", "heart_symptoms", "lung_watch", "heart_watch", "diabetes_care", "allergy_care",
+    "chronic_meds", "chronic_bp", "outdoor_plan", "surgery_doctor",
     "no_outdoor_sport", "stay_in_very_high", "limit_exertion", "limit_time_outdoors", "mask", "windows_closed",
 ]
 CARD_ADVICE = 3
