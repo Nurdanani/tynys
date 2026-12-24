@@ -203,3 +203,8 @@ Live data depends on external APIs and their availability, usage limits, and upd
 - [Open-Meteo](https://open-meteo.com/)
 - [OpenStreetMap](https://www.openstreetmap.org/copyright)
 - Project source notes in `docs/SOURCES.md`
+
+
+## Website and interactive map
+
+The landing page is at `/`, and the interactive map, personal profile and ML explanations remain at `/app`. The landing page embeds `/app` in its Demo section. Website files: `service/app/index.html`, `service/app/static/`, translations: `service/app/i18n.py`. See `WEBSITE_UPDATE_RU.md`.
