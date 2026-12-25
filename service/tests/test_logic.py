@@ -30,7 +30,6 @@ def test_category_limits_are_the_2024_epa_breakpoints():
 
 
 def test_old_limits_are_gone():
-    # with the old limits 10 would be good and 130 unhealthy
     assert category_id(10) == "moderate"
     assert category_id(130) == "very_unhealthy"
 
@@ -135,7 +134,6 @@ def test_every_rule_has_texts_and_known_sources():
 
 
 def test_no_dose_advice_in_any_language():
-    # the service must never suggest changing doses or taking medicines
     for rid in advice.RULE_IDS:
         for lang_i, lang in enumerate(LANGS):
             text = S[f"advice.{rid}"][lang_i].lower()
@@ -160,7 +158,7 @@ def test_wellbeing_on_bad_air_for_everyone():
 
 
 def test_wellbeing_follows_feeling():
-    worried = wb(4, Profile(feeling="worried"))              # clean air, but the person is worried
+    worried = wb(4, Profile(feeling="worried"))           
     assert worried and worried["note"]
     assert {"signs", "calm", "connect", "body", "help"} <= {b["id"] for b in worried["blocks"]}
     stressed = wb(80, Profile(feeling="stressed"))

@@ -12,14 +12,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "service"))
 
-from app import advice, wellbeing                      # noqa: E402
-from app.aqi import LEVEL_IDS                          # noqa: E402
-from app.personas import PERSONAS                      # noqa: E402
-from app.render import compare_payload, risk_payload   # noqa: E402
-from app.risk import Profile, assess                   # noqa: E402
-from tests.test_scenarios import SCENARIOS             # noqa: E402
+from app import advice, wellbeing                    
+from app.aqi import LEVEL_IDS                         
+from app.personas import PERSONAS                     
+from app.render import compare_payload, risk_payload  
+from app.risk import Profile, assess                 
+from tests.test_scenarios import SCENARIOS           
 
-PM_GRID = [2, 15, 30, 45, 60, 90, 150, 300]            # covers every level for every kind of person
+PM_GRID = [2, 15, 30, 45, 60, 90, 150, 300]          
 PROFILES = {
     "healthy adult": Profile(age=30),
     "child (10)": Profile(age=10),

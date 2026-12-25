@@ -8,7 +8,7 @@ import requests
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "Tynys-university-project/1.0 (student air quality project, Almaty)"
-VIEWBOX = "76.4,43.6,77.5,42.9"      # left,top,right,bottom around Almaty; results are limited to it
+VIEWBOX = "76.4,43.6,77.5,42.9"    
 
 _cache: dict = {}
 _lock = threading.Lock()

@@ -279,7 +279,6 @@ function scoreColor(score) {
   }
   return STOPS[STOPS.length - 1][1];
 }
-// inverse-distance weighting of station scores at a pixel; also the distance to the nearest station
 function idw(points, x, y) {
   let sw = 0, ss = 0, dmin = Infinity;
   for (const p of points) {
@@ -299,12 +298,12 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(map);
 
 const markers = {};
-let place = null;        // {sensor_id} or {lat, lon}
+let place = null;      
 let youMarker = null;
-let version = 0;         // grows when the choice changes, so an old answer is never shown
-let fieldPoints = [];    // [{lat, lon, score}] for the glow
-let baseView = [];       // scores of a healthy adult (before the person presses the button)
-let lastDetails = null;  // last answer, to redraw it after a language change without a new request
+let version = 0;         
+let fieldPoints = [];   
+let baseView = [];       
+let lastDetails = null;  
 
 // ---------- the glow between stations ----------
 let canvas = null;
@@ -319,8 +318,6 @@ try {
 function drawField() {
   if (!canvas || !fieldPoints.length) return;
   try {
-    // More sensors increase IDW work for each pixel. Coarsen only the
-    // decorative glow, not the actual station positions or forecast values.
     const size = map.getSize(), step = fieldPoints.length > 150 ? 32 : fieldPoints.length > 80 ? 27 : 22;
     canvas.width = size.x; canvas.height = size.y;
     L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([0, 0]));
@@ -340,11 +337,11 @@ function drawField() {
         ctx.fillRect(x, y, step, step);
       }
     }
-  } catch (e) { /* the glow is decoration; the page must work without it */ }
+  } catch (e) {  }
 }
 map.on("moveend zoomend resize", drawField);
 
-function setScores(list) {            // list of {sensor_id, name, score, level}
+function setScores(list) {         
   fieldPoints = list.filter(s=>markers[s.sensor_id]).map(s => ({lat: markers[s.sensor_id].getLatLng().lat, lon: markers[s.sensor_id].getLatLng().lng, score: s.score}));
   list.forEach(s => {
     const m = markers[s.sensor_id];
@@ -384,7 +381,6 @@ async function setLang(l) {
     } finally { clearTimeout(timeout); }
   } catch (err) {
     console.warn("TYNYS: translations temporarily unavailable; using saved labels", err);
-    // Existing readable Russian text is more useful than blank buttons.
   }
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = I18N[el.dataset.i18n] || el.textContent; });
   document.title = I18N["ui.title"] || "Tynys";
@@ -833,11 +829,7 @@ async function showRisk() {
 // ---------- wiring ----------
 $("go").onclick = showRisk;
 $("sync").onclick = ()=>loadStations(true);
-// Refresh the visible map even when the page remains open. Backend caches OpenAQ
-// for 30 minutes and independently refreshes on a background timer.
 setInterval(()=>{if(!document.hidden)loadStations(true);},2*60*1000);
-// During the first OpenAQ sync, check the source every 30 seconds without
-// reloading or re-running the ML forecast unless the active source changes.
 setInterval(async()=>{
   if(document.hidden || syncing || !['syncing','live_unavailable'].includes(health?.fallback)) return;
   const previous=health?.data_mode;

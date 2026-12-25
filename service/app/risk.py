@@ -14,9 +14,9 @@ from typing import Optional
 
 from .aqi import WHO_24H, base_score, category_id, level_id, level_index
 
-SENSITIVE_FACTOR = 55.5 / 35.5   # [TEAM] derived from the EPA breakpoints
-MULTI_FACTOR = 1.25              # [TEAM] two or more risk groups at once
-SURGERY_FACTOR = 1.25            # [TEAM] recovery after an operation
+SENSITIVE_FACTOR = 55.5 / 35.5   
+MULTI_FACTOR = 1.25             
+SURGERY_FACTOR = 1.25           
 
 FEELINGS = ("fine", "worried", "stressed")
 
@@ -25,15 +25,15 @@ FEELINGS = ("fine", "worried", "stressed")
 class Profile:
     age: int = 30
     pregnant: bool = False
-    heart_disease: bool = False        # cardiovascular disease, including high blood pressure
-    lung_disease: bool = False         # asthma, COPD or other chronic lung disease
+    heart_disease: bool = False        
+    lung_disease: bool = False        
     diabetes: bool = False
-    allergies: bool = False            # allergic diseases
-    recent_surgery: bool = False       # operation in the last 3 months
-    takes_medication: bool = False     # regular prescribed medicines
-    outdoor_activity: bool = False     # plans to exercise or work outdoors today
-    with_children: bool = False        # looks after children (only changes the wellbeing text)
-    feeling: Optional[str] = None      # optional: "fine", "worried" or "stressed" (only changes the wellbeing text)
+    allergies: bool = False          
+    recent_surgery: bool = False      
+    takes_medication: bool = False    
+    outdoor_activity: bool = False    
+    with_children: bool = False       
+    feeling: Optional[str] = None  
 
     def __post_init__(self):
         if not isinstance(self.age, int) or isinstance(self.age, bool) or not 0 <= self.age <= 120:
@@ -47,7 +47,7 @@ def groups_of(p: Profile) -> list:
     g = []
     if p.age < 18:
         g.append("child")
-    if p.age >= 65:                       # threshold 65 is a team choice [TEAM]
+    if p.age >= 65:                      
         g.append("older")
     if p.pregnant:
         g.append("pregnant")

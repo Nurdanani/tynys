@@ -22,8 +22,6 @@ def env():
 def _compare(env, lookahead):
     model, prov, ref = env
     rng = np.random.default_rng(0)
-    # The distributed demo includes a recent 200-hour sample, not the full raw archive.
-    # Check parity only in the overlap and after the required 72h warm-up.
     start = prov._pm["datetime_utc"].min() + pd.Timedelta(hours=72)
     end = prov._pm["datetime_utc"].max() - pd.Timedelta(hours=24)
     pool = ref.loc[ref["datetime_utc"].between(start, end), "datetime_utc"].unique()
@@ -59,8 +57,6 @@ def test_realtime_difference_is_small(env):
     edge = {"pm25_lag_1", "pm25_roll_mean_6", "pm25_roll_std_6", "pm25_roll_mean_24", "pm25_roll_std_24",
             "city_pm25", "pm25_minus_city", "city_lag_3", "city_roll_mean_6"}
     assert all(v == 0 for c, v in bad_rows.items() if c not in edge), bad_rows
-    # One-hour lag can differ more when the historical preprocessing filled a
-    # missing measurement with future context unavailable during live inference.
     limits = {"pm25_lag_1": 20.0, "pm25_roll_mean_6": 4.0,
               "pm25_roll_std_6": 5.0, "pm25_roll_std_24": 3.0}
     assert all(worst[c] <= limits.get(c, 2.0) for c in edge), {c: worst[c] for c in edge}

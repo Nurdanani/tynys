@@ -9,7 +9,6 @@ import pandas as pd
 
 from .config import HISTORY_HOURS, HORIZON_HOURS, UTC_OFFSET_HOURS
 
-# Same constants as in the notebook
 MAX_PM25 = 1000
 SPIKE_MULT = 10
 SPIKE_MIN = 150
@@ -57,9 +56,9 @@ def build_features(pm: pd.DataFrame, weather: pd.DataFrame, stations: pd.DataFra
     t = pd.Timestamp(t)
     wide = clean_history(pm, t, lookahead)
     wide = wide[[c for c in wide.columns if c in set(stations["sensor_id"])]]
-    city = wide.mean(axis=1, skipna=True)          # city-wide PM2.5 per hour
+    city = wide.mean(axis=1, skipna=True)      
 
-    def at(df, k):                                  # value k hours before t
+    def at(df, k):                                
         return df.loc[t - pd.Timedelta(hours=k)]
 
     feats = pd.DataFrame(index=wide.columns)
@@ -69,7 +68,7 @@ def build_features(pm: pd.DataFrame, weather: pd.DataFrame, stations: pd.DataFra
         feats[f"pm25_lag_{k}"] = at(wide, k)
     for w in [6, 24]:
         past = wide.loc[t - pd.Timedelta(hours=w): t - pd.Timedelta(hours=1)]
-        enough = past.notna().sum() >= int(w * 0.7)           # min_periods as in the notebook
+        enough = past.notna().sum() >= int(w * 0.7)          
         feats[f"pm25_roll_mean_{w}"] = past.mean().where(enough)
         feats[f"pm25_roll_std_{w}"] = past.std().where(enough)
 

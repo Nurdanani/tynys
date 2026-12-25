@@ -63,8 +63,6 @@ async def _sync_live_once(live, archive) -> bool:
     """One nonblocking OpenAQ sync attempt, with honest historical fallback."""
     try:
         await asyncio.to_thread(live.ensure_fresh)
-        # The LiveProvider deliberately preserves last successful data on errors.
-        # This is not evidence of a successful fresh sync, so use the archive.
         if live.last_error:
             raise RuntimeError(live.last_error)
         await asyncio.to_thread(_validate_live_forecast, live, state["model"])
@@ -102,8 +100,6 @@ async def lifespan(app: FastAPI):
     provider = get_provider(DATA_MODE)
     updater = None
     if provider.mode == "live":
-        # Never wait for dozens of external calls before the page can be used.
-        # Start with a working historical forecast, then switch once Live is valid.
         from .providers import ReplayProvider
         archive = ReplayProvider()
         state["live_provider"] = provider
@@ -128,7 +124,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Tynys: Almaty PM2.5 forecast and personal risk", version="1.0.0", lifespan=lifespan)
 
 
-# Website static files, preserving the existing API.
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 # ---------- schemas ----------
 class StationForecast(BaseModel):
@@ -297,8 +292,6 @@ def health():
            "refresh_minutes": LIVE_CACHE_MINUTES, "max_observation_age_hours": LIVE_MAX_AGE_HOURS}
     try:
         if p.mode == "live" and p._loaded_at is None:
-            # The first network sync is running in the background. Never make
-            # /health trigger a blocking OpenAQ request.
             out["status"] = "degraded" if p.last_error else "loading"
             out["problem"] = p.last_error or "Connecting to OpenAQ and syncing stations"
             out["newest_forecast_time_utc"] = None
@@ -320,8 +313,6 @@ def health():
     out["data_note"] = ("Historical demonstration with archived weather; NOT today's readings or a forecast for tomorrow"
                         if p.mode == "replay" else
                         "OpenAQ latest available observations; forecast model is experimental")
-    # Report background catalog progress even when the visible data is the
-    # working archive. This helps diagnose why Live is not yet available.
     live_details = state.get("live_provider") if p.mode == "replay" else p
     if live_details is not None and hasattr(live_details, "status"):
         out["live"] = live_details.status()

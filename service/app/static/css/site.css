@@ -13,3 +13,75 @@
 @media(max-width:820px){.site-header{position:absolute}.nav{height:83px}.menu-toggle{display:flex}.nav-links{position:absolute;top:73px;left:27px;right:27px;background:#fffffff2;box-shadow:var(--shadow);border:1px solid #dfece4;padding:16px;border-radius:20px;display:none;flex-direction:column;align-items:stretch;gap:0;backdrop-filter:blur(20px)}.nav-links.open{display:flex}.nav-links a{padding:12px;font-size:14px}.nav-cta{display:none}.hero-section{padding:105px 0 55px;min-height:0}.hero-layout{grid-template-columns:1fr}.hero-copy{padding-top:15px}.hero-copy h1{font-size:clamp(39px,7vw,61px)}.hero-art-area{max-width:570px;margin:0 auto}.hero-facts{margin-top:30px}.hero-scroll{display:none}.source-strip-inner{gap:16px;justify-content:center;padding:19px 0}.source-strip span{width:100%;text-align:center}.section{padding:85px 0}.about-grid,.why-grid,.faq-grid{grid-template-columns:1fr;gap:35px}.about-grid{align-items:start}.section-intro{max-width:640px}.feature-card{min-height:205px}.steps-grid{grid-template-columns:repeat(2,1fr)}.why-visual{height:360px}.demo-heading,.science-heading{flex-direction:column;align-items:stretch;gap:18px}.demo-actions{flex-direction:row;align-items:center;justify-content:space-between}.demo-browser iframe{height:780px}.science-cards{grid-template-columns:1fr 1fr}.science-card:last-child{grid-column:span 2;min-height:190px}.science-card{min-height:225px}.faq-grid{gap:20px}}
 @media(max-width:560px){.container{width:calc(100% - 36px)}.nav{height:75px}.brand{font-size:22px}.brand-mark{height:33px;width:33px}.nav-actions{gap:8px}.language-button{font-size:10px;padding:5px 6px}.hero-section{padding:100px 0 32px}.hero-copy h1{font-size:clamp(37px,10vw,49px);letter-spacing:-.065em}.hero-desc{font-size:14px;line-height:1.75}.eyebrow{font-size:9px;letter-spacing:.07em;padding:8px 11px;margin-bottom:22px}.hero-buttons{align-items:stretch}.button{font-size:12px;padding:11px 14px;min-height:46px;gap:13px}.hero-facts{gap:12px;justify-content:space-between}.hero-facts strong{font-size:19px}.hero-facts span{font-size:9px}.hero-art-area{margin-top:5px}.floating-badge{padding:8px 9px;border-radius:12px;gap:6px}.floating-badge b{font-size:9px}.floating-badge small{font-size:8px}.badge-icon{height:26px;width:26px;font-size:15px}.floating-badge-top{left:-2%;top:19%}.floating-badge-bottom{right:-2%;bottom:20%}.section{padding:70px 0}.section-title{font-size:clamp(30px,8vw,38px)}.section-description{font-size:13px;line-height:1.75}.feature-grid{gap:10px}.feature-card{padding:19px 15px;min-height:235px;border-radius:17px}.feature-card h3{font-size:14px}.feature-card p{font-size:11px}.feature-icon{margin-bottom:21px}.steps-grid{gap:10px}.step-card{padding:21px 15px;min-height:250px;border-radius:17px}.step-icon{margin:20px 0}.step-card h3{font-size:13px}.step-card p{font-size:11px}.why-visual{height:280px}.why-sun{height:100px;width:100px;right:54px}.why-grid{gap:27px}.why-bullets>div{font-size:12px}.demo-heading{gap:24px}.demo-actions{align-items:stretch;flex-direction:column;gap:16px}.data-status{text-align:left}.button-light{align-self:flex-start}.demo-browser{border-radius:16px}.browser-chrome{height:37px}.demo-browser iframe{height:740px}.demo-footnote{font-size:11px}.science-cards{grid-template-columns:1fr}.science-card,.science-card:last-child{grid-column:auto;min-height:205px}.evaluation-strip{flex-direction:column;align-items:start;gap:10px;padding:20px}.faq-grid{gap:22px}.faq-accordion summary{font-size:13px}.footer-top{flex-direction:column;gap:32px;padding-bottom:35px}.footer-links{gap:13px}.footer-bottom{flex-direction:column;gap:6px}.site-footer{padding-top:50px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-globe,.floating-badge,.hero-scroll span{animation:none}.button,.feature-card{transition:none}}
+
+/* Kazakh typography: use one locally hosted font for every Kazakh glyph. */
+@font-face {
+  font-family: 'Tynys Noto Sans';
+  src: url('../fonts/NotoSans-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tynys Noto Sans';
+  src: url('../fonts/NotoSans-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+}
+html[lang="kk"] body,
+html[lang="kk"] h1,
+html[lang="kk"] h2,
+html[lang="kk"] h3,
+html[lang="kk"] .faq-accordion summary,
+html[lang="kk"] .hero-facts strong,
+html[lang="kk"] .science-card strong,
+html[lang="kk"] .evaluation-strip strong {
+  font-family: 'Tynys Noto Sans', Arial, sans-serif;
+}
+html[lang="kk"] .hero-copy h1,
+html[lang="kk"] .section-title {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.24;
+  overflow-wrap: break-word;
+}
+html[lang="kk"] .feature-card h3,
+html[lang="kk"] .step-card h3 {
+  letter-spacing: -0.015em;
+}
+html[lang="kk"] .section-kicker,
+html[lang="kk"] .eyebrow {
+  letter-spacing: 0.07em;
+}
+
+.why-visual {
+  height: auto;
+  aspect-ratio: 6 / 5;
+  background: #d4e5de;
+}
+.why-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 45% center;
+}
+.why-visual::before {
+  z-index: 1;
+  width: auto;
+  height: auto;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  background: linear-gradient(180deg, rgba(9, 38, 36, .48), transparent 35%);
+  pointer-events: none;
+}
+.why-visual-caption {
+  color: #fff;
+  text-shadow: 0 1px 4px #142e2e80;
+}
+.why-visual-caption span { opacity: .92; }

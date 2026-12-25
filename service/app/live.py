@@ -53,8 +53,6 @@ class LiveProvider:
     def __init__(self, now_fn: Callable[[], pd.Timestamp] = _utc_now, http=requests, sleep=time.sleep):
         self._key = _load_key()
         self._now, self._http, self._sleep = now_fn, http, sleep
-        # Optional independently refreshed catalog. Never rewrite the historical
-        # training split; this file is produced by tools/discover_live_stations.py.
         station_file = DATA_DIR / "live" / "stations_live.csv"
         if not station_file.exists():
             station_file = DATA_DIR / "interim" / "stations_selected.csv"
@@ -130,8 +128,6 @@ class LiveProvider:
         stations = parse_locations(locations, now=now, max_age_hours=LIVE_CATALOG_MAX_AGE_HOURS)
         if len(stations) < LIVE_MIN_REPORTING_STATIONS:
             raise RuntimeError(f"OpenAQ discovery found {len(stations)} suitable Almaty PM2.5 locations")
-        # Guard against unexpected very large datasets / exhausted API quota.
-        # Public status reports the cap; it never claims unlimited coverage.
         self.catalog_total_eligible = len(stations)
         stations = spatially_balanced_subset(stations, LIVE_MAX_CANDIDATE_STATIONS)
         cache = DATA_DIR / "live" / "stations_live.csv"
@@ -141,7 +137,6 @@ class LiveProvider:
             stations.to_csv(tmp, index=False)
             tmp.replace(cache)
         except OSError:
-            # No disk space / OneDrive locked: use the in-memory catalog.
             pass
         return stations
 
@@ -159,8 +154,6 @@ class LiveProvider:
             self.catalog_error = None
         except Exception as exc:
             self.catalog_error = type(exc).__name__ + ": " + str(exc)[:140]
-            # If discovery is temporarily down, try the cached catalog;
-            # the download/freshness checks must still pass before Live is shown.
         return self._catalog.copy()
 
     def _fetch_sensor(self, sensor_id: int, t_from: pd.Timestamp, t_to: pd.Timestamp) -> list:
@@ -197,8 +190,6 @@ class LiveProvider:
         with self._lock:
             self.sync_expected = len(candidates)
             self.sync_completed = 0
-        # Keep only a few requests in flight. In particular, an invalid API
-        # key must NOT queue hundreds of doomed calls before we fall back.
         iterator = iter(candidates["sensor_id"])
         with ThreadPoolExecutor(max_workers=LIVE_WORKERS) as pool:
             pending = {}
@@ -241,8 +232,6 @@ class LiveProvider:
         if len(active_ids) < LIVE_MIN_REPORTING_STATIONS:
             raise RuntimeError(f"Only {len(active_ids)} stations have recent measurements; need {LIVE_MIN_REPORTING_STATIONS}")
         weather = self._fetch_weather()
-        # Exclude disconnected sensors from Live rendering and from the
-        # synchronization percentage used to select a forecast origin.
         active_stations = candidates[candidates["sensor_id"].isin(active_ids)].copy()
         active_pm = pm[pm["sensor_id"].isin(active_ids)].copy()
         with self._lock:
@@ -259,7 +248,6 @@ class LiveProvider:
         if age_ok:
             return
         with self._refresh_lock:
-            # Another request or the background job may have refreshed while waiting.
             if self._loaded_at is not None and self._now() - self._loaded_at < pd.Timedelta(minutes=LIVE_CACHE_MINUTES):
                 return
             try:
@@ -287,8 +275,6 @@ class LiveProvider:
         if self._loaded_at is None:
             raise RuntimeError("Live measurements are still syncing")
         counts = self._pm.dropna(subset=["pm25"]).groupby("datetime_utc")["sensor_id"].nunique()
-        # Historical catalog may include disconnected sensors. Measure coverage among
-        # sensors that actually reported in the freshness window, not every old ID.
         fresh_cutoff = self._now() - pd.Timedelta(hours=LIVE_MAX_AGE_HOURS)
         fresh = self._pm[self._pm["datetime_utc"] >= fresh_cutoff]["sensor_id"].nunique()
         need = max(LIVE_MIN_REPORTING_STATIONS, int(fresh * MIN_STATION_SHARE + 0.9999))

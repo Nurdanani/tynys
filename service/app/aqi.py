@@ -11,13 +11,12 @@ import bisect
 CATEGORY_UPPER = [9.0, 35.4, 55.4, 125.4, 225.4]
 CATEGORY_IDS = ["good", "moderate", "sensitive", "unhealthy", "very_unhealthy", "hazardous"]
 
-# (PM2.5, score) anchor points, linear in between
 ANCHORS = [(0.0, 1.0), (9.0, 20.0), (35.4, 40.0), (55.4, 60.0), (125.4, 80.0), (225.4, 95.0), (325.4, 100.0)]
 
 LEVEL_IDS = ["low", "moderate", "elevated", "high", "very_high"]
-LEVEL_UPPER = [20, 40, 60, 80]   # score limits (inclusive) of the first four levels
+LEVEL_UPPER = [20, 40, 60, 80]  
 
-WHO_24H = 15.0   # WHO 2021 guideline for the 24-hour mean PM2.5, ug/m3
+WHO_24H = 15.0   
 
 
 def category_index(pm25: float) -> int:

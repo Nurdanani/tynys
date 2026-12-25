@@ -24,11 +24,10 @@ def test_same_placeholders_in_all_languages():
 
 def test_scripts_and_translations_differ():
     for key, (en, ru, kk) in S.items():
-        assert not CYR.search(en), key                   # English text has no Cyrillic
-        assert CYR.search(ru) and CYR.search(kk), key    # ru and kk are Cyrillic
+        assert not CYR.search(en), key                   
+        assert CYR.search(ru) and CYR.search(kk), key   
         if len(en) > 12:
-            assert ru != kk, key                         # Kazakh was not copied from Russian
-
+            assert ru != kk, key                        
 
 def test_kazakh_uses_kazakh_letters():
     kazakh_only = re.compile("[ӘәҒғҚқҢңӨөҰұҮүҺһІі]")
@@ -40,7 +39,7 @@ def test_kazakh_uses_kazakh_letters():
 def test_t_and_ui_strings():
     assert t("level.high", "ru") == "Высокий"
     assert t("advice.who_exceed", "en", pm25=40.0, ratio=2.7).startswith("The forecast PM2.5 is 40.0")
-    assert t("level.high", "xx") == "High"                 # unknown language falls back to English
+    assert t("level.high", "xx") == "High"             
     for lang in LANGS:
         ui = ui_strings(lang)
         assert "ui.btn" in ui and "level.very_high" in ui and "cat.hazardous" in ui and "advice.good_day" not in ui
@@ -51,7 +50,7 @@ def test_page_uses_only_existing_keys():
     used = set(re.findall(r'data-i18n="([^"]+)"', html)) | set(re.findall(r'I18N\["([^"]+)"\]', html))
     assert used and used <= set(S), sorted(used - set(S))
     ui = set(ui_strings("en"))
-    assert used <= ui, sorted(used - ui)                   # the page can only get keys that /i18n/{lang} returns
+    assert used <= ui, sorted(used - ui)                   
 
 
 def test_sources_registry():

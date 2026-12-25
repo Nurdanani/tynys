@@ -30,8 +30,6 @@ class ModelBundle:
         """
         import xgboost as xgb
         frame = X[self.features]
-        # sklearn wrapper uses best_iteration automatically after early stopping.
-        # Match its tree range; using all trained trees gives a different number.
         end = getattr(self.regressor, "best_iteration", None)
         tree_range = (0, int(end) + 1) if end is not None else (0, 0)
         values = self.regressor.get_booster().predict(

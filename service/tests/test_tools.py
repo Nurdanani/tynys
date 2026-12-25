@@ -9,12 +9,12 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[2] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import add_prepared_data_cell                 # noqa: E402
-import get_data                               # noqa: E402
-import make_data_bundle                       # noqa: E402
-import make_report_tables                     # noqa: E402
-import summarize_survey                       # noqa: E402
-import tidy_repo                              # noqa: E402
+import add_prepared_data_cell                
+import get_data                               
+import make_data_bundle                     
+import make_report_tables                  
+import summarize_survey                    
+import tidy_repo                           
 
 
 def write(root: Path, rel: str, text: str = "x"):
@@ -127,4 +127,4 @@ def test_prepared_data_cell_is_added_once():
         add_prepared_data_cell.main(str(p))
         cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
         assert len(cells) == 3 and cells[0]["cell_type"] == "markdown" and "DATA_URL" in "".join(cells[1]["source"])
-        compile("".join(cells[1]["source"]), "cell", "exec")           # the new cell is valid Python
+        compile("".join(cells[1]["source"]), "cell", "exec")          

@@ -9,7 +9,6 @@ from app.render import compare_payload, risk_payload
 from app.risk import Profile, assess
 
 SCENARIOS = [
-    # name, pm25, profile, expected level, advice that must be there, advice that must not be there
     ("S1 healthy adult, clean air", 5, Profile(age=30), "low", {"good_day"}, {"no_outdoor_sport", "windows_closed", "emergency"}),
     ("S2 healthy adult, polluted air", 60, Profile(age=30), "high",
      {"no_outdoor_sport", "windows_closed", "indoor_air", "no_indoor_sources", "who_exceed"},
@@ -28,7 +27,7 @@ SCENARIOS = [
      {"stay_in_very_high", "mask", "car", "heart_symptoms", "asthma_plan", "emergency"}, {"good_day"}),
 ]
 
-DOSE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|мг|ml|мл|мкг|mcg|tablet|таблет)\b(?!\s*/)", re.I)   # "15 мкг/м3" is air concentration, not a dose
+DOSE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|мг|ml|мл|мкг|mcg|tablet|таблет)\b(?!\s*/)", re.I)   
 
 
 def ids(pm, profile):
@@ -74,16 +73,15 @@ def test_safety_rules_hold_in_every_language_and_scenario():
             if r["wellbeing"]:
                 texts += [i["text"] for b in r["wellbeing"]["blocks"] for i in b["items"]]
             joined = " ".join(texts)
-            assert not DOSE.search(joined), (name, lang)                       # no doses, ever
-            no_pm = " ".join(a["text"] for a in r["advice"] if a["id"] != "who_exceed")   # that text contains the forecast value
+            assert not DOSE.search(joined), (name, lang)                     
+            no_pm = " ".join(a["text"] for a in r["advice"] if a["id"] != "who_exceed")   
             if r["wellbeing"]:
                 no_pm += " " + " ".join(i["text"] for b in r["wellbeing"]["blocks"] for i in b["items"])
             for num in re.findall(r"\b\d{3}\b", no_pm):
-                assert num in ok_numbers, (name, lang, num)                           # the only 3-digit numbers are the emergency numbers
+                assert num in ok_numbers, (name, lang, num)                          
             assert r["disclaimer"] and r["sources"], (name, lang)
             if r["level_index"] >= 3 and (assess(pm, p).groups or p.recent_surgery):
-                assert "112" in joined, (name, lang)                            # emergency number for people at risk
-    # no text suggests increasing or changing a dose
+                assert "112" in joined, (name, lang)   
     for key, tup in S.items():
         for lang_i, text in enumerate(tup):
             assert "increase the dose" not in text.lower(), key

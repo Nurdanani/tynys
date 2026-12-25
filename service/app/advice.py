@@ -58,7 +58,7 @@ RULES = [
 
 RULE_IDS = [r[0] for r in RULES]
 
-# Advice written for one condition; the page shows it in that condition's own block, above the general list.
+
 PERSONAL = {
     "lung_watch": "lung", "asthma_plan": "lung",
     "heart_watch": "heart", "heart_symptoms": "heart", "chronic_bp": "heart",

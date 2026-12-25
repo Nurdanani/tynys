@@ -21,7 +21,7 @@ class ReplayProvider:
 
     mode = "replay"
     version = 0
-    fallback_reason = None        # "no_key" when live mode was asked for but there is no OpenAQ key
+    fallback_reason = None      
 
     def __init__(self, data_dir=DATA_DIR):
         self._stations = pd.read_csv(data_dir / "interim" / "stations_selected.csv")[
@@ -60,7 +60,7 @@ def get_provider(mode: str) -> DataProvider:
         live = LiveProvider()
         if live.has_key:
             return live
-        try:                                     # no key: show the archive instead of failing
+        try:                                     
             demo = ReplayProvider()
         except FileNotFoundError:
             raise RuntimeError("OPENAQ_API_KEY not found and there is no archive data for the demo. "

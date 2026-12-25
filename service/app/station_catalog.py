@@ -9,7 +9,6 @@ from datetime import timezone
 
 import pandas as pd
 
-# WGS84: west, south, east, north. Includes Almaty and immediate suburbs.
 ALMATY_BBOX = (76.55, 43.02, 77.35, 43.56)
 COLUMNS = ["sensor_id", "name", "lat", "lon"]
 

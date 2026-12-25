@@ -10,7 +10,7 @@ PERSONAS = [
     ("asthma",      Profile(age=40, lung_disease=True, outdoor_activity=True)),
 ]
 
-# advice that says something about the person comes first on the small cards
+
 SPECIFIC_FIRST = [
     "child_stay_in", "child_no_long_walks", "pregnant_stay_in", "pregnant_no_long_walks", "older_limit",
     "asthma_plan", "heart_symptoms", "lung_watch", "heart_watch", "diabetes_care", "allergy_care",
